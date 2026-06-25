@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "BugHunter Pro",
+    "slug": "bughunter-pro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0D14",
+    "splash": {
+      "backgroundColor": "#0A0D14"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0D14"
+      },
+      "package": "com.bughunter.pro"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      "expo-web-browser"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "1f4765f6-0158-4b7d-8e9a-316de9b91c25"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.bughunter.pro",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    }
+  }
+}
