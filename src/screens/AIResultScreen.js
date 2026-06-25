@@ -5,8 +5,8 @@ import {
   Clipboard, Alert, ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../theme/colors';
-import { getAnalysisById, saveAnalysis } from '../data/aiService';
+import { Colors, Typography } from '../theme/colors';
+import { getAnalysisById } from '../data/aiService';
 import { saveTarget, seedTasksForTarget } from '../data/storage';
 import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
@@ -63,15 +63,15 @@ export default function AIResultScreen({ navigation, route }) {
         for (const phase of analysis.customFramework) {
           for (const task of phase.tasks || []) {
             await addCustomTask({
-              id: uuidv4(),
-              targetId,
-              phaseId: phase.phaseId,
-              label:   `[AI] ${task.label}`,
-              tool:    task.tool,
-              method:  task.method,
-              isDone:  false,
-              severity: null,
-              createdAt: Date.now(),
+               id: uuidv4(),
+               targetId,
+               phaseId: phase.phaseId,
+               label:   `[AI] ${task.label}`,
+               tool:    task.tool,
+               method:  task.method,
+               isDone:  false,
+               severity: null,
+               createdAt: Date.now(),
             });
           }
         }
@@ -117,15 +117,17 @@ export default function AIResultScreen({ navigation, route }) {
       </View>
 
       {/* Tabs */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}
-        style={styles.tabRow} contentContainerStyle={{ paddingHorizontal: 10, gap: 6, alignItems: 'center' }}>
-        {TABS.map(t => (
-          <TouchableOpacity key={t.key} onPress={() => setActiveTab(t.key)}
-            style={[styles.tab, activeTab === t.key && styles.tabActive]}>
-            <Text style={[styles.tabText, activeTab === t.key && styles.tabTextActive]}>{t.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+      <View style={{ maxHeight: 48 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}
+          style={styles.tabRow} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}>
+          {TABS.map(t => (
+            <TouchableOpacity key={t.key} onPress={() => setActiveTab(t.key)}
+              style={[styles.tab, activeTab === t.key && styles.tabActive]}>
+              <Text style={[styles.tabText, activeTab === t.key && styles.tabTextActive]}>{t.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
 
       {/* Content */}
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -224,13 +226,13 @@ function PathsTab({ a }) {
         const isOpen = expanded === path.id;
         return (
           <TouchableOpacity key={path.id || i} onPress={() => setExpanded(isOpen ? null : path.id)}
-            style={[styles.pathCard, { borderColor: likelihoodColor + '55' }]} activeOpacity={0.85}>
+            style={[styles.pathCard, { borderColor: Colors.border }]} activeOpacity={0.85}>
             <View style={styles.pathTop}>
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, marginRight: 8 }}>
                 <Text style={styles.pathTitle}>{path.title}</Text>
                 <Text style={styles.pathTarget}>🎯 {path.target}</Text>
               </View>
-              <View style={{ alignItems: 'flex-end', gap: 4 }}>
+              <View style={{ alignItems: 'flex-end', gap: 6 }}>
                 <LikelihoodBadge likelihood={path.likelihood} />
                 {path.potentialBounty && <Text style={styles.pathBounty}>{path.potentialBounty}</Text>}
               </View>
@@ -278,7 +280,7 @@ function TodoTab({ a }) {
         <View style={styles.todoPBar}>
           <View style={[styles.todoPFill, { width: `${todos.length ? (done / todos.length) * 100 : 0}%` }]} />
         </View>
-        <Text style={styles.todoProgressText}>{done}/{todos.length}</Text>
+        <Text style={styles.todoProgressText}>{done}/{todos.length} done</Text>
       </View>
 
       {todos.map((item, i) => {
@@ -286,18 +288,18 @@ function TodoTab({ a }) {
         const isDone = checked[item.id || i];
         return (
           <TouchableOpacity key={item.id || i} onPress={() => setChecked(prev => ({ ...prev, [item.id || i]: !prev[item.id || i] }))}
-            style={[styles.todoCard, isDone && styles.todoCardDone]} activeOpacity={0.8}>
+            style={[styles.todoCard, isDone && styles.todoCardDone]} activeOpacity={0.82}>
             <View style={styles.todoRow}>
               {/* Checkbox */}
               <View style={[styles.todoCb, isDone && { backgroundColor: Colors.green, borderColor: Colors.green }]}>
                 {isDone && <Ionicons name="checkmark" size={11} color="#000" />}
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, paddingLeft: 4 }}>
                 <Text style={[styles.todoTask, isDone && styles.todoDoneText]}>{item.task}</Text>
                 <View style={styles.todoMeta}>
                   <Text style={styles.todoTool}>🔧 {item.tool}</Text>
                   <CatTag cat={item.category} />
-                  <View style={[styles.priTag, { borderColor: priColor, backgroundColor: priColor + '22' }]}>
+                  <View style={[styles.priTag, { borderColor: priColor, backgroundColor: priColor + '15' }]}>
                     <Text style={[styles.priText, { color: priColor }]}>{item.priority}</Text>
                   </View>
                 </View>
@@ -321,7 +323,7 @@ function ToolsTab({ a, copy, copied }) {
       {categories.map(cat => (
         <View key={cat}>
           <Text style={styles.toolCatHeader}>{cat}</Text>
-          <View style={{ gap: 6 }}>
+          <View style={{ gap: 8 }}>
             {tools.filter(t => t.category === cat).map((tool, i) => {
               const key = `${cat}:${tool.tool}`;
               const wasCopied = copied === key;
@@ -330,12 +332,16 @@ function ToolsTab({ a, copy, copied }) {
                   <View style={styles.toolHeader}>
                     <Text style={styles.toolName}>{tool.tool}</Text>
                     <TouchableOpacity onPress={() => copy(tool.command, key)} style={styles.copyBtn}>
-                      <Ionicons name={wasCopied ? 'checkmark' : 'copy-outline'} size={15}
-                        color={wasCopied ? Colors.green : Colors.textDim} />
+                      <Ionicons name={wasCopied ? 'checkmark-circle' : 'copy-outline'} size={15}
+                        color={wasCopied ? Colors.green : Colors.accent} />
                     </TouchableOpacity>
                   </View>
                   <Text style={styles.toolPurpose}>{tool.purpose}</Text>
-                  {tool.command && <Text style={styles.toolCmd} selectable>{tool.command}</Text>}
+                  {tool.command && (
+                    <View style={styles.cmdContainer}>
+                      <Text style={styles.toolCmd} selectable>{tool.command}</Text>
+                    </View>
+                  )}
                 </View>
               );
             })}
@@ -356,23 +362,25 @@ function FrameworkTab({ a }) {
   return (
     <View style={{ gap: 12 }}>
       {/* Phase tabs */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {phases.map((p, i) => {
-          const sel = activePhase === i;
-          const color = p.color || Colors.accent;
-          return (
-            <TouchableOpacity key={i} onPress={() => setActivePhase(i)}
-              style={[styles.phaseTab, sel && { borderColor: color, backgroundColor: color + '22' }]}>
-              <Text style={{ fontSize: 18 }}>{p.emoji}</Text>
-              <Text style={[styles.phaseTabText, sel && { color }]} numberOfLines={1}>{p.phaseName}</Text>
-              <Text style={[styles.phaseCount, sel && { color }]}>{p.tasks?.length || 0} tasks</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+      <View style={{ maxHeight: 68 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
+          {phases.map((p, i) => {
+            const sel = activePhase === i;
+            const color = p.color || Colors.accent;
+            return (
+              <TouchableOpacity key={i} onPress={() => setActivePhase(i)}
+                style={[styles.phaseTab, sel && { borderColor: color, backgroundColor: color + '15' }]}>
+                <Text style={{ fontSize: 18 }}>{p.emoji}</Text>
+                <Text style={[styles.phaseTabText, sel && { color, fontFamily: Typography.fontFamilyBold }]} numberOfLines={1}>{p.phaseName}</Text>
+                <Text style={[styles.phaseCount, sel && { color }]}>{p.tasks?.length || 0} tasks</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {/* Tasks */}
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         {(phase.tasks || []).map((task, i) => {
           const priColor = { High: Colors.red, Medium: Colors.amber, Low: Colors.blue }[task.priority] || Colors.textDim;
           return (
@@ -408,16 +416,16 @@ const MetaBadge = ({ label, value, color }) => (
   </View>
 );
 const metaStyles = StyleSheet.create({
-  card:  { backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, padding: 12 },
-  label: { fontSize: 9, color: Colors.textDim, fontFamily: 'monospace', letterSpacing: 1 },
-  value: { fontSize: 14, fontWeight: '700', fontFamily: 'monospace', marginTop: 4 },
+  card:  { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, borderRadius: 10, padding: 14 },
+  label: { fontSize: 9, color: Colors.textDim, fontFamily: Typography.fontFamilyBold, letterSpacing: 1 },
+  value: { fontSize: 14, fontWeight: '700', fontFamily: Typography.mono, marginTop: 4 },
 });
 
 const PriorityBadge = ({ priority }) => {
   const color = { Critical: Colors.red, High: Colors.orange, Medium: Colors.amber, Low: Colors.blue }[priority] || Colors.textDim;
   return (
-    <View style={{ borderWidth: 1, borderColor: color, backgroundColor: color + '22', borderRadius: 4, paddingHorizontal: 7, paddingVertical: 2 }}>
-      <Text style={{ fontSize: 9, color, fontFamily: 'monospace' }}>{priority}</Text>
+    <View style={{ borderWidth: 1, borderColor: color, backgroundColor: color + '15', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }}>
+      <Text style={{ fontSize: 9, color, fontFamily: Typography.fontFamilyBold }}>{priority}</Text>
     </View>
   );
 };
@@ -425,21 +433,21 @@ const PriorityBadge = ({ priority }) => {
 const LikelihoodBadge = ({ likelihood }) => {
   const color = { High: Colors.red, Medium: Colors.amber, Low: Colors.green }[likelihood] || Colors.textDim;
   return (
-    <View style={{ borderWidth: 1, borderColor: color, backgroundColor: color + '22', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
-      <Text style={{ fontSize: 9, color, fontFamily: 'monospace' }}>{likelihood}</Text>
+    <View style={{ borderWidth: 1, borderColor: color, backgroundColor: color + '15', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }}>
+      <Text style={{ fontSize: 9, color, fontFamily: Typography.fontFamilyBold }}>{likelihood}</Text>
     </View>
   );
 };
 
 const TypeTag = ({ label }) => (
-  <View style={{ backgroundColor: Colors.border, borderRadius: 3, paddingHorizontal: 7, paddingVertical: 2 }}>
-    <Text style={{ fontSize: 10, color: Colors.textMuted, fontFamily: 'monospace' }}>{label}</Text>
+  <View style={{ backgroundColor: Colors.surfaceVariant, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: Colors.border }}>
+    <Text style={{ fontSize: 10, color: Colors.textSecondary, fontFamily: Typography.fontFamilyBold }}>{label}</Text>
   </View>
 );
 
 const CatTag = ({ cat }) => (
-  <View style={{ backgroundColor: Colors.purple + '22', borderWidth: 1, borderColor: Colors.purple + '55', borderRadius: 3, paddingHorizontal: 6, paddingVertical: 1 }}>
-    <Text style={{ fontSize: 9, color: Colors.purple, fontFamily: 'monospace' }}>{cat}</Text>
+  <View style={{ backgroundColor: Colors.purple + '15', borderWidth: 1, borderColor: Colors.purple + '55', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 }}>
+    <Text style={{ fontSize: 9, color: Colors.purple, fontFamily: Typography.fontFamilyBold }}>{cat}</Text>
   </View>
 );
 
@@ -453,93 +461,100 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface, paddingHorizontal: 16,
     paddingTop: 52, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace' },
-  headerSub:   { fontSize: 10, color: Colors.textDim, fontFamily: 'monospace' },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  headerSub:   { fontSize: 10, color: Colors.textMuted, fontFamily: Typography.fontFamily },
   importBtn: {
-    backgroundColor: Colors.accent + '22', borderWidth: 1, borderColor: Colors.accent,
-    borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8,
+    backgroundColor: Colors.accent, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8,
   },
-  importText: { fontSize: 12, color: Colors.accent, fontWeight: '700', fontFamily: 'monospace' },
+  importText: { fontSize: 12, color: '#000', fontWeight: '700', fontFamily: Typography.fontFamilyBold },
 
-  tabRow:        { backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.border, maxHeight: 48 },
-  tab:           { borderWidth: 1, borderColor: 'transparent', borderRadius: 6, paddingHorizontal: 12, paddingVertical: 6, marginVertical: 8 },
-  tabActive:     { borderColor: Colors.accent, backgroundColor: Colors.accent + '22' },
-  tabText:       { fontSize: 11, color: Colors.textDim, fontFamily: 'monospace' },
+  tabRow:        { backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  tab:           { borderWidth: 1, borderColor: 'transparent', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, marginVertical: 8 },
+  tabActive:     { borderColor: Colors.accent, backgroundColor: Colors.accent + '15' },
+  tabText:       { fontSize: 11, color: Colors.textDim, fontFamily: Typography.fontFamilyBold },
   tabTextActive: { color: Colors.accent, fontWeight: '700' },
 
   scroll: { padding: 16, paddingBottom: 60 },
 
-  card:      { backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border, borderRadius: 10, padding: 14, gap: 8 },
-  cardTitle: { fontSize: 12, color: Colors.textMuted, fontWeight: '700', fontFamily: 'monospace', letterSpacing: 0.5 },
-  cardBody:  { fontSize: 13, color: Colors.textSecondary, fontFamily: 'monospace', lineHeight: 20 },
+  card:      { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 16, gap: 8 },
+  cardTitle: { fontSize: 11, color: Colors.textDim, fontWeight: '700', fontFamily: Typography.fontFamilyBold, letterSpacing: 0.5 },
+  cardBody:  { fontSize: 13, color: Colors.textSecondary, fontFamily: Typography.fontFamily, lineHeight: 20 },
 
   metaRow:   { flexDirection: 'row', gap: 10 },
-  tagRow:    { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
+  tagRow:    { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 
-  hvtRow:    { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 6, borderTopWidth: 1, borderTopColor: Colors.border },
+  hvtRow:    { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: Colors.border },
   hvtLeft:   { flex: 1 },
-  hvtTarget: { fontSize: 13, color: Colors.textPrimary, fontWeight: '600', fontFamily: 'monospace' },
-  hvtReason: { fontSize: 11, color: Colors.textMuted, fontFamily: 'monospace', marginTop: 2 },
-  oos:       { fontSize: 12, color: Colors.red, fontFamily: 'monospace', paddingVertical: 2 },
-  focusItem: { fontSize: 12, color: Colors.accent, fontFamily: 'monospace', paddingVertical: 2 },
-  tip:       { fontSize: 12, color: Colors.textSecondary, fontFamily: 'monospace', paddingVertical: 3, lineHeight: 18 },
+  hvtTarget: { fontSize: 13, color: Colors.textPrimary, fontWeight: '600', fontFamily: Typography.mono },
+  hvtReason: { fontSize: 11, color: Colors.textMuted, fontFamily: Typography.fontFamily, marginTop: 2 },
+  oos:       { fontSize: 12, color: Colors.red, fontFamily: Typography.mono, paddingVertical: 2 },
+  focusItem: { fontSize: 12, color: Colors.accent, fontFamily: Typography.fontFamily, paddingVertical: 2 },
+  tip:       { fontSize: 12, color: Colors.textSecondary, fontFamily: Typography.fontFamily, paddingVertical: 3, lineHeight: 18 },
 
-  sectionHint: { fontSize: 11, color: Colors.textDim, fontFamily: 'monospace', marginBottom: 4 },
+  sectionHint: { fontSize: 11, color: Colors.textDim, fontFamily: Typography.fontFamily, marginBottom: 6 },
 
-  pathCard:  { backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderRadius: 10, padding: 14, gap: 8 },
+  pathCard:  { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 16, gap: 8 },
   pathTop:   { flexDirection: 'row', gap: 10 },
-  pathTitle: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace' },
-  pathTarget:{ fontSize: 11, color: Colors.textDim, fontFamily: 'monospace', marginTop: 2 },
-  pathDesc:  { fontSize: 12, color: Colors.textSecondary, fontFamily: 'monospace', lineHeight: 18 },
-  pathBounty:{ fontSize: 11, color: Colors.green, fontFamily: 'monospace', fontWeight: '700' },
+  pathTitle: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  pathTarget:{ fontSize: 11, color: Colors.textDim, fontFamily: Typography.mono, marginTop: 2 },
+  pathDesc:  { fontSize: 12, color: Colors.textSecondary, fontFamily: Typography.fontFamily, lineHeight: 18 },
+  pathBounty:{ fontSize: 11, color: Colors.green, fontFamily: Typography.mono, fontWeight: '700' },
 
-  stepsContainer: { backgroundColor: Colors.surface, borderRadius: 6, padding: 10, gap: 6, borderWidth: 1, borderColor: Colors.border },
-  stepsTitle:     { fontSize: 9, color: Colors.textDim, letterSpacing: 1.5, fontFamily: 'monospace', marginBottom: 4 },
+  stepsContainer: { backgroundColor: Colors.surfaceVariant + '33', borderRadius: 8, padding: 12, gap: 8, borderWidth: 1, borderColor: Colors.border, marginTop: 6 },
+  stepsTitle:     { fontSize: 9, color: Colors.textDim, letterSpacing: 1.5, fontFamily: Typography.fontFamilyBold, marginBottom: 4 },
   stepRow:        { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  stepNum:        { fontSize: 11, color: Colors.accent, fontFamily: 'monospace', fontWeight: '700', minWidth: 16 },
-  stepText:       { fontSize: 12, color: Colors.textSecondary, fontFamily: 'monospace', flex: 1, lineHeight: 18 },
+  stepNum:        { fontSize: 11, color: Colors.accent, fontFamily: Typography.mono, fontWeight: '700', minWidth: 16 },
+  stepText:       { fontSize: 12, color: Colors.textSecondary, fontFamily: Typography.fontFamily, flex: 1, lineHeight: 18 },
 
-  todoProgress:     { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
-  todoPBar:         { flex: 1, height: 4, backgroundColor: Colors.border, borderRadius: 2 },
-  todoPFill:        { height: 4, backgroundColor: Colors.green, borderRadius: 2 },
-  todoProgressText: { fontSize: 11, color: Colors.textDim, fontFamily: 'monospace' },
+  todoProgress:     { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 6 },
+  todoPBar:         { flex: 1, height: 6, backgroundColor: Colors.border, borderRadius: 3, overflow: 'hidden' },
+  todoPFill:        { height: '100%', backgroundColor: Colors.green, borderRadius: 3 },
+  todoProgressText: { fontSize: 11, color: Colors.textDim, fontFamily: Typography.fontFamilyBold },
 
-  todoCard:     { backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.borderLight, borderRadius: 8, padding: 12 },
-  todoCardDone: { opacity: 0.55, backgroundColor: Colors.surface },
-  todoRow:      { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  todoCard:     { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 14 },
+  todoCardDone: { opacity: 0.5, backgroundColor: Colors.surface },
+  todoRow:      { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   todoCb: {
-    width: 18, height: 18, borderRadius: 3, borderWidth: 2,
-    borderColor: Colors.borderLight, alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1,
+    width: 20, height: 20, borderRadius: 6, borderWidth: 2,
+    borderColor: Colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1,
   },
-  todoTask:     { fontSize: 13, color: Colors.textPrimary, fontFamily: 'monospace', fontWeight: '500' },
+  todoTask:     { fontSize: 13, color: Colors.textPrimary, fontFamily: Typography.fontFamily, fontWeight: '500', lineHeight: 18 },
   todoDoneText: { color: Colors.textDim, textDecorationLine: 'line-through' },
-  todoMeta:     { flexDirection: 'row', gap: 5, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 },
-  todoTool:     { fontSize: 10, color: Colors.accent, fontFamily: 'monospace' },
-  todoWhy:      { fontSize: 10, color: Colors.textDim, fontFamily: 'monospace', marginTop: 4, lineHeight: 16 },
-  todoTime:     { fontSize: 10, color: Colors.amber, fontFamily: 'monospace', marginTop: 2 },
-  priTag:       { borderWidth: 1, borderRadius: 3, paddingHorizontal: 5, paddingVertical: 1 },
-  priText:      { fontSize: 9, fontFamily: 'monospace' },
+  todoMeta:     { flexDirection: 'row', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 },
+  todoTool:     { fontSize: 10, color: Colors.accent, fontFamily: Typography.mono },
+  todoWhy:      { fontSize: 11, color: Colors.textDim, fontFamily: Typography.fontFamily, marginTop: 6, lineHeight: 16 },
+  todoTime:     { fontSize: 10, color: Colors.amber, fontFamily: Typography.mono, marginTop: 4 },
+  priTag:       { borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  priText:      { fontSize: 9, fontFamily: Typography.fontFamilyBold },
 
-  toolCatHeader: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.5, fontFamily: 'monospace', marginBottom: 6, fontWeight: '700' },
-  toolCard:      { backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, padding: 12, gap: 4 },
+  toolCatHeader: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.5, fontFamily: Typography.fontFamilyBold, marginBottom: 8, marginTop: 12, fontWeight: '700' },
+  toolCard:      { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 14, gap: 6 },
   toolHeader:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  toolName:      { fontSize: 13, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace' },
-  toolPurpose:   { fontSize: 11, color: Colors.textMuted, fontFamily: 'monospace' },
-  toolCmd:       { fontSize: 11, color: Colors.accent, fontFamily: 'monospace', marginTop: 2 },
+  toolName:      { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  toolPurpose:   { fontSize: 11, color: Colors.textMuted, fontFamily: Typography.fontFamily },
+  cmdContainer: {
+    backgroundColor: Colors.surfaceVariant,
+    borderRadius: 6,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: Colors.borderLight + '22',
+    marginTop: 4,
+  },
+  toolCmd:       { fontSize: 11, color: Colors.accent, fontFamily: Typography.mono, lineHeight: 16 },
   copyBtn:       { padding: 4 },
 
-  phaseTab:      { borderWidth: 1, borderColor: Colors.border, borderRadius: 8, padding: 10, alignItems: 'center', minWidth: 88 },
-  phaseTabText:  { fontSize: 10, color: Colors.textMuted, fontFamily: 'monospace', textAlign: 'center', marginTop: 4 },
-  phaseCount:    { fontSize: 9, color: Colors.textDim, fontFamily: 'monospace', marginTop: 2 },
+  phaseTab:      { borderWidth: 1, borderColor: Colors.border, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12, alignItems: 'center', flexDirection: 'row', minWidth: 120 },
+  phaseTabText:  { fontSize: 11, color: Colors.textMuted, fontFamily: Typography.fontFamily, textAlign: 'center', marginLeft: 6 },
+  phaseCount:    { fontSize: 9, color: Colors.textDim, fontFamily: Typography.mono, marginLeft: 6 },
 
-  fwTask:        { backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border, borderRadius: 8, padding: 12 },
-  fwTaskLeft:    { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  fwDot:         { width: 8, height: 8, borderRadius: 4, marginTop: 5, flexShrink: 0 },
-  fwTaskLabel:   { fontSize: 13, color: Colors.textPrimary, fontFamily: 'monospace', fontWeight: '500' },
-  fwTaskMeta:    { flexDirection: 'row', gap: 5, flexWrap: 'wrap', alignItems: 'center', marginTop: 5 },
-  fwTaskTool:    { fontSize: 10, color: Colors.accent, fontFamily: 'monospace' },
-  fwMethodTag:   { backgroundColor: Colors.border, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 1 },
-  fwMethodText:  { fontSize: 9, color: Colors.textMuted, fontFamily: 'monospace' },
-  fwPriTag:      { borderWidth: 1, borderRadius: 3, paddingHorizontal: 5, paddingVertical: 1 },
-  fwPriText:     { fontSize: 9, fontFamily: 'monospace' },
+  fwTask:        { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 14 },
+  fwTaskLeft:    { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  fwDot:         { width: 8, height: 8, borderRadius: 4, marginTop: 6, flexShrink: 0 },
+  fwTaskLabel:   { fontSize: 13, color: Colors.textPrimary, fontFamily: Typography.fontFamily, fontWeight: '500', lineHeight: 18 },
+  fwTaskMeta:    { flexDirection: 'row', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 },
+  fwTaskTool:    { fontSize: 10, color: Colors.accent, fontFamily: Typography.mono },
+  fwMethodTag:   { backgroundColor: Colors.surfaceVariant, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: Colors.border },
+  fwMethodText:  { fontSize: 9, color: Colors.textSecondary, fontFamily: Typography.mono },
+  fwPriTag:      { borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  fwPriText:     { fontSize: 9, fontFamily: Typography.fontFamilyBold },
 });

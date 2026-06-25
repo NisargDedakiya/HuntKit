@@ -9,7 +9,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
-import { Colors } from '../theme/colors';
+import { Colors, Typography } from '../theme/colors';
 import { PLATFORMS } from '../data/framework';
 import { analyzeProgramScope, saveAnalysis, getAnalyses, deleteAnalysis } from '../data/aiService';
 
@@ -159,8 +159,8 @@ export default function AIAnalyzerScreen({ navigation }) {
                 const color = Colors.platform[p] || Colors.textMuted;
                 return (
                   <TouchableOpacity key={p} onPress={() => setPlatform(p)}
-                    style={[styles.chip, sel && { borderColor: color, backgroundColor: color + '22' }]}>
-                    <Text style={[styles.chipText, sel && { color }]}>{p}</Text>
+                    style={[styles.chip, sel && { borderColor: color, backgroundColor: color + '15' }]}>
+                    <Text style={[styles.chipText, sel && { color, fontFamily: Typography.fontFamilyBold }]}>{p}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -192,7 +192,7 @@ export default function AIAnalyzerScreen({ navigation }) {
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: 80 }]}>
           {analyses.length === 0 ? (
             <View style={styles.empty}>
-              <Text style={{ fontSize: 44 }}>🤖</Text>
+              <Text style={{ fontSize: 48 }}>🤖</Text>
               <Text style={styles.emptyTitle}>No Analyses Yet</Text>
               <Text style={styles.emptySubtitle}>Analyze a program to see results here</Text>
             </View>
@@ -230,14 +230,14 @@ function AnalysisCard({ analysis, onOpen, onDelete }) {
   }[analysis.difficultyLevel] || Colors.textMuted;
 
   return (
-    <TouchableOpacity onPress={onOpen} style={styles.analysisCard} activeOpacity={0.8}>
+    <TouchableOpacity onPress={onOpen} style={styles.analysisCard} activeOpacity={0.82}>
       <View style={styles.analysisTop}>
         <View style={{ flex: 1 }}>
           <Text style={styles.analysisName}>{analysis.programName}</Text>
           <Text style={styles.analysisPlatform}>{analysis.platform} · {new Date(analysis.createdAt).toLocaleDateString()}</Text>
         </View>
         <TouchableOpacity onPress={onDelete} style={{ padding: 4 }}>
-          <Ionicons name="trash-outline" size={16} color={Colors.textDim} />
+          <Ionicons name="trash-outline" size={16} color={Colors.textMuted} />
         </TouchableOpacity>
       </View>
 
@@ -247,8 +247,8 @@ function AnalysisCard({ analysis, onOpen, onDelete }) {
 
       <View style={styles.analysisTags}>
         {analysis.difficultyLevel && (
-          <View style={[styles.tag, { borderColor: diffColor, backgroundColor: diffColor + '22' }]}>
-            <Text style={[styles.tagText, { color: diffColor }]}>{analysis.difficultyLevel}</Text>
+          <View style={[styles.tag, { borderColor: diffColor, backgroundColor: diffColor + '15' }]}>
+            <Text style={[styles.tagText, { color: diffColor, fontFamily: Typography.fontFamilyBold }]}>{analysis.difficultyLevel}</Text>
           </View>
         )}
         {analysis.attackPaths?.length > 0 && (
@@ -290,11 +290,11 @@ function LoadingScreen({ message }) {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const inputStyles = StyleSheet.create({
-  label: { fontSize: 10, color: Colors.textDim, letterSpacing: 1, fontFamily: 'monospace', marginBottom: 6 },
+  label: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.2, fontFamily: Typography.fontFamilyBold, marginBottom: 6 },
   input: {
-    backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border,
+    backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
     borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10,
-    color: Colors.textPrimary, fontSize: 13, fontFamily: 'monospace',
+    color: Colors.textPrimary, fontSize: 13, fontFamily: Typography.fontFamily,
   },
 });
 
@@ -304,53 +304,59 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface, paddingHorizontal: 16,
     paddingTop: 52, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: Colors.accent, fontFamily: 'monospace' },
-  headerSub:   { fontSize: 11, color: Colors.textDim, fontFamily: 'monospace', marginTop: 2 },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  headerSub:   { fontSize: 11, color: Colors.textMuted, fontFamily: Typography.fontFamily, marginTop: 2 },
 
   tabs: { flexDirection: 'row', backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.border },
-  tab: { flex: 1, paddingVertical: 12, alignItems: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tab: { flex: 1, paddingVertical: 14, alignItems: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: Colors.accent },
-  tabText: { fontSize: 12, color: Colors.textDim, fontFamily: 'monospace' },
+  tabText: { fontSize: 13, color: Colors.textDim, fontFamily: Typography.fontFamilyBold },
   tabTextActive: { color: Colors.accent, fontWeight: '700' },
 
   scroll: { padding: 16 },
 
   infoBanner: {
     backgroundColor: Colors.accent + '11', borderWidth: 1, borderColor: Colors.accent + '33',
-    borderRadius: 10, padding: 14, marginBottom: 18,
+    borderRadius: 12, padding: 14, marginBottom: 18,
   },
-  infoTitle: { fontSize: 13, color: Colors.accent, fontWeight: '700', fontFamily: 'monospace', marginBottom: 6 },
-  infoText:  { fontSize: 11, color: Colors.textMuted, fontFamily: 'monospace', lineHeight: 18 },
+  infoTitle: { fontSize: 13, color: Colors.accent, fontWeight: '700', fontFamily: Typography.fontFamilyBold, marginBottom: 6 },
+  infoText:  { fontSize: 12, color: Colors.textMuted, fontFamily: Typography.fontFamily, lineHeight: 18 },
 
-  label: { fontSize: 10, color: Colors.textDim, letterSpacing: 1, fontFamily: 'monospace', marginBottom: 8 },
+  label: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.2, fontFamily: Typography.fontFamilyBold, marginBottom: 8 },
   chip: {
-    borderWidth: 1, borderColor: Colors.border, borderRadius: 6,
+    borderWidth: 1, borderColor: Colors.border, borderRadius: 8,
     paddingHorizontal: 14, paddingVertical: 8, marginRight: 8,
+    backgroundColor: Colors.surface,
   },
-  chipText: { fontSize: 12, color: Colors.textMuted, fontFamily: 'monospace' },
+  chipText: { fontSize: 12, color: Colors.textMuted, fontFamily: Typography.fontFamily },
 
   scopeInput: {
-    backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border,
+    backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
     borderRadius: 8, paddingHorizontal: 12, paddingVertical: 12,
-    color: Colors.textPrimary, fontSize: 12, fontFamily: 'monospace',
+    color: Colors.textPrimary, fontSize: 13, fontFamily: Typography.mono,
     minHeight: 200, textAlignVertical: 'top',
   },
-  charCount: { fontSize: 10, color: Colors.textDim, fontFamily: 'monospace', textAlign: 'right', marginTop: 4, marginBottom: 20 },
+  charCount: { fontSize: 10, color: Colors.textDim, fontFamily: Typography.mono, textAlign: 'right', marginTop: 4, marginBottom: 20 },
 
   analyzeBtn: {
     backgroundColor: Colors.accent, borderRadius: 10, paddingVertical: 16,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
     marginBottom: 40,
+    shadowColor: Colors.accent,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 4,
   },
-  analyzeBtnText: { fontSize: 16, fontWeight: '700', color: '#000', fontFamily: 'monospace' },
+  analyzeBtnText: { fontSize: 15, fontWeight: '700', color: '#000', fontFamily: Typography.fontFamilyBold },
   browseBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: Colors.accent + '22',
+    backgroundColor: Colors.accent + '15',
     borderWidth: 1,
-    borderColor: Colors.accent,
+    borderColor: Colors.accent + '66',
     borderRadius: 8,
     paddingHorizontal: 12,
     height: 40,
@@ -359,34 +365,34 @@ const styles = StyleSheet.create({
     color: Colors.accent,
     fontSize: 12,
     fontWeight: 'bold',
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
 
   // Analysis card
   analysisCard: {
-    backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border,
-    borderRadius: 10, padding: 14, marginBottom: 10, gap: 8,
+    backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
+    borderRadius: 12, padding: 16, marginBottom: 10, gap: 8,
   },
   analysisTop:     { flexDirection: 'row', alignItems: 'flex-start' },
-  analysisName:    { fontSize: 15, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace' },
-  analysisPlatform:{ fontSize: 10, color: Colors.textDim, fontFamily: 'monospace', marginTop: 2 },
-  analysisSummary: { fontSize: 11, color: Colors.textMuted, fontFamily: 'monospace', lineHeight: 16 },
-  analysisTags:    { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tag: { borderWidth: 1, borderColor: Colors.border, borderRadius: 4, paddingHorizontal: 7, paddingVertical: 3 },
-  tagText: { fontSize: 10, color: Colors.textMuted, fontFamily: 'monospace' },
+  analysisName:    { fontSize: 15, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  analysisPlatform:{ fontSize: 10, color: Colors.textDim, fontFamily: Typography.fontFamily, marginTop: 2 },
+  analysisSummary: { fontSize: 12, color: Colors.textMuted, fontFamily: Typography.fontFamily, lineHeight: 18 },
+  analysisTags:    { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  tag: { borderWidth: 1, borderColor: Colors.border, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: Colors.surfaceVariant + '33' },
+  tagText: { fontSize: 10, color: Colors.textSecondary, fontFamily: Typography.fontFamilyBold },
 
   // Loading
   loadingContainer: {
     flex: 1, backgroundColor: Colors.bg, alignItems: 'center', justifyContent: 'center', padding: 32,
   },
-  loadingTitle: { fontSize: 20, fontWeight: '700', color: Colors.accent, fontFamily: 'monospace', marginTop: 20 },
-  loadingMsg:   { fontSize: 14, color: Colors.textSecondary, fontFamily: 'monospace', marginTop: 10, textAlign: 'center' },
-  loadingHint:  { fontSize: 11, color: Colors.textDim, fontFamily: 'monospace', marginTop: 6 },
-  loadingSteps: { marginTop: 28, alignSelf: 'flex-start', gap: 6 },
-  loadingStep:  { fontSize: 12, color: Colors.textDim, fontFamily: 'monospace' },
+  loadingTitle: { fontSize: 20, fontWeight: '700', color: Colors.accent, fontFamily: Typography.fontFamilyBold, marginTop: 20 },
+  loadingMsg:   { fontSize: 14, color: Colors.textSecondary, fontFamily: Typography.fontFamily, marginTop: 10, textAlign: 'center' },
+  loadingHint:  { fontSize: 11, color: Colors.textDim, fontFamily: Typography.fontFamily, marginTop: 6 },
+  loadingSteps: { marginTop: 28, alignSelf: 'flex-start', gap: 8, paddingLeft: 24 },
+  loadingStep:  { fontSize: 12, color: Colors.textMuted, fontFamily: Typography.fontFamily },
 
   // Empty
   empty: { alignItems: 'center', justifyContent: 'center', paddingTop: 80, gap: 10 },
-  emptyTitle: { fontSize: 16, fontWeight: '600', color: Colors.textMuted, fontFamily: 'monospace' },
-  emptySubtitle: { fontSize: 12, color: Colors.textDim, fontFamily: 'monospace', textAlign: 'center' },
+  emptyTitle: { fontSize: 16, fontWeight: '600', color: Colors.textSecondary, fontFamily: Typography.fontFamilyBold },
+  emptySubtitle: { fontSize: 12, color: Colors.textDim, fontFamily: Typography.fontFamily, textAlign: 'center' },
 });

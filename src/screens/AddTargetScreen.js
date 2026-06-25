@@ -7,7 +7,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
-import { Colors } from '../theme/colors';
+import { Colors, Typography } from '../theme/colors';
 import { PLATFORMS, TARGET_STATUSES } from '../data/framework';
 import { saveTarget, seedTasksForTarget } from '../data/storage';
 
@@ -52,14 +52,14 @@ export default function AddTargetScreen({ navigation }) {
 
         {/* Platform */}
         <Text style={styles.sectionLabel}>PLATFORM</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 18 }} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
           {PLATFORMS.map(p => {
             const sel = platform === p;
             const color = Colors.platform[p] || Colors.textMuted;
             return (
               <TouchableOpacity key={p} onPress={() => setPlatform(p)}
-                style={[styles.chip, sel && { borderColor: color, backgroundColor: color + '22' }]}>
-                <Text style={[styles.chipText, sel && { color }]}>{p}</Text>
+                style={[styles.chip, sel && { borderColor: color, backgroundColor: color + '15' }]}>
+                <Text style={[styles.chipText, sel && { color, fontFamily: Typography.fontFamilyBold }]}>{p}</Text>
               </TouchableOpacity>
             );
           })}
@@ -67,14 +67,14 @@ export default function AddTargetScreen({ navigation }) {
 
         {/* Status */}
         <Text style={styles.sectionLabel}>STATUS</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 20 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24 }} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
           {TARGET_STATUSES.map(s => {
             const sel = status === s;
             const color = Colors.status[s] || Colors.textMuted;
             return (
               <TouchableOpacity key={s} onPress={() => setStatus(s)}
-                style={[styles.chip, sel && { borderColor: color, backgroundColor: color + '22' }]}>
-                <Text style={[styles.chipText, sel && { color }]}>{s}</Text>
+                style={[styles.chip, sel && { borderColor: color, backgroundColor: color + '15' }]}>
+                <Text style={[styles.chipText, sel && { color, fontFamily: Typography.fontFamilyBold }]}>{s}</Text>
               </TouchableOpacity>
             );
           })}
@@ -82,8 +82,8 @@ export default function AddTargetScreen({ navigation }) {
 
         {/* Info */}
         <View style={styles.infoCard}>
-          <Text style={{ fontSize: 12, color: Colors.accent, fontWeight: '600', fontFamily: 'monospace' }}>ℹ️ Auto-seeded Framework</Text>
-          <Text style={{ fontSize: 11, color: Colors.textMuted, fontFamily: 'monospace', marginTop: 4 }}>
+          <Text style={{ fontSize: 13, color: Colors.accent, fontWeight: '700', fontFamily: Typography.fontFamilyBold }}>ℹ️ Auto-seeded Framework</Text>
+          <Text style={{ fontSize: 12, color: Colors.textMuted, fontFamily: Typography.fontFamily, marginTop: 6, lineHeight: 18 }}>
             Adding a target automatically populates all 5 framework phases with 41 standard tasks.
           </Text>
         </View>
@@ -94,7 +94,7 @@ export default function AddTargetScreen({ navigation }) {
 
 export function BHInput({ label, value, onChangeText, placeholder, keyboardType, multiline, numberOfLines }) {
   return (
-    <View style={{ marginBottom: 14 }}>
+    <View style={{ marginBottom: 16 }}>
       <Text style={inputStyles.label}>{label}</Text>
       <TextInput
         value={value} onChangeText={onChangeText} placeholder={placeholder}
@@ -107,11 +107,11 @@ export function BHInput({ label, value, onChangeText, placeholder, keyboardType,
 }
 
 const inputStyles = StyleSheet.create({
-  label: { fontSize: 10, color: Colors.textDim, letterSpacing: 1, fontFamily: 'monospace', marginBottom: 6 },
+  label: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.2, fontFamily: Typography.fontFamilyBold, marginBottom: 8 },
   input: {
-    backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border,
+    backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
     borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10,
-    color: Colors.textPrimary, fontSize: 13, fontFamily: 'monospace',
+    color: Colors.textPrimary, fontSize: 13, fontFamily: Typography.fontFamily,
   },
 });
 
@@ -121,18 +121,18 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface, paddingHorizontal: 16,
     paddingTop: 52, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace' },
-  saveBtn: { fontSize: 14, color: Colors.accent, fontWeight: '700', fontFamily: 'monospace' },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  saveBtn: { fontSize: 14, color: Colors.accent, fontWeight: '700', fontFamily: Typography.fontFamilyBold },
   scroll: { padding: 16, paddingBottom: 40 },
-  sectionLabel: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.5, fontFamily: 'monospace', marginBottom: 8 },
+  sectionLabel: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.5, fontFamily: Typography.fontFamilyBold, marginBottom: 8 },
   chip: {
-    borderWidth: 1, borderColor: Colors.border, borderRadius: 6,
-    paddingHorizontal: 14, paddingVertical: 8, marginRight: 8,
-    backgroundColor: Colors.surfaceVariant,
+    borderWidth: 1, borderColor: Colors.border, borderRadius: 8,
+    paddingHorizontal: 14, paddingVertical: 8,
+    backgroundColor: Colors.surface,
   },
-  chipText: { fontSize: 12, color: Colors.textMuted, fontFamily: 'monospace' },
+  chipText: { fontSize: 12, color: Colors.textMuted, fontFamily: Typography.fontFamily },
   infoCard: {
     backgroundColor: Colors.accent + '11', borderWidth: 1, borderColor: Colors.accent + '33',
-    borderRadius: 8, padding: 12,
+    borderRadius: 12, padding: 14,
   },
 });

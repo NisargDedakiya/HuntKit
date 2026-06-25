@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
-import { Colors } from '../theme/colors';
+import { Colors, Typography } from '../theme/colors';
 
 const SECURE_KEY = 'anthropic_api_key';
 
@@ -22,7 +22,7 @@ export default function SettingsScreen({ navigation }) {
   const onShareApp = async () => {
     try {
       await Share.share({
-        message: 'Download BugHunter Pro APK and start hunting! All your program data, notes, and findings are stored 100% offline and secure on your device.\n\nDownload Link: https://expo.dev/accounts/nisargw/projects/bughunter-pro/builds',
+        message: 'Download HuntKit APK and start hunting! All your program data, notes, and findings are stored 100% offline and secure on your device.\n\nDownload Link: https://expo.dev/@nisargw/huntkit/builds',
       });
     } catch (error) {
       Alert.alert('Error', 'Failed to share download link.');
@@ -135,7 +135,7 @@ export default function SettingsScreen({ navigation }) {
           </View>
           
           <Text style={styles.infoText}>
-            Invite other bug hunters to download BugHunter Pro.
+            Invite other bug hunters to download HuntKit.
           </Text>
 
           <View style={styles.noticeContainer}>
@@ -163,7 +163,7 @@ export default function SettingsScreen({ navigation }) {
           </View>
           <View style={styles.infoRow}>
             <Text style={styles.infoKey}>App Name</Text>
-            <Text style={styles.infoValue}>BugHunter Pro</Text>
+            <Text style={styles.infoValue}>HuntKit</Text>
           </View>
           <View style={styles.infoRow}>
             <Text style={styles.infoKey}>Version</Text>
@@ -186,14 +186,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface, paddingHorizontal: 16,
     paddingTop: 52, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace', textAlign: 'center', flex: 1 },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold, textAlign: 'center', flex: 1 },
   backBtn: { width: 40, justifyContent: 'center' },
   scroll: { padding: 16 },
   section: {
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 16,
   },
   sectionHeader: {
@@ -203,20 +203,20 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
-    paddingBottom: 8,
+    paddingBottom: 10,
   },
   sectionTitle: {
     fontSize: 12,
     fontWeight: '700',
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     letterSpacing: 1,
   },
   label: {
     fontSize: 10,
     color: Colors.textDim,
     letterSpacing: 1.5,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     marginBottom: 8,
   },
   inputContainer: {
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: Colors.textPrimary,
     fontSize: 13,
-    fontFamily: 'monospace',
+    fontFamily: Typography.mono,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
@@ -240,30 +240,30 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   hint: {
-    fontSize: 10,
+    fontSize: 11,
     color: Colors.textMuted,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamily,
     marginTop: 8,
-    lineHeight: 14,
+    lineHeight: 16,
   },
   previewContainer: {
     marginTop: 16,
-    backgroundColor: Colors.bg,
+    backgroundColor: Colors.surfaceVariant + '33',
     padding: 12,
-    borderRadius: 6,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: Colors.borderLight,
+    borderColor: Colors.border,
   },
   previewLabel: {
     fontSize: 10,
     color: Colors.textDim,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     marginBottom: 4,
   },
   previewValue: {
     fontSize: 11,
     color: Colors.accent,
-    fontFamily: 'monospace',
+    fontFamily: Typography.mono,
   },
   saveBtn: {
     backgroundColor: Colors.accent,
@@ -279,54 +279,54 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: '#000',
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },
   infoKey: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textMuted,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamily,
   },
   infoValue: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
   infoText: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textSecondary,
-    fontFamily: 'monospace',
-    lineHeight: 16,
+    fontFamily: Typography.fontFamily,
+    lineHeight: 18,
     marginBottom: 12,
   },
   noticeContainer: {
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceVariant + '22',
     borderWidth: 1,
-    borderColor: Colors.borderLight,
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
     gap: 10,
     marginBottom: 16,
   },
   noticeTitle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: Colors.accent,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     marginBottom: 4,
   },
   noticeText: {
-    fontSize: 10,
+    fontSize: 11,
     color: Colors.textMuted,
-    fontFamily: 'monospace',
-    lineHeight: 14,
+    fontFamily: Typography.fontFamily,
+    lineHeight: 16,
   },
   shareBtn: {
     backgroundColor: Colors.accent,
@@ -341,6 +341,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: '#000',
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
 });

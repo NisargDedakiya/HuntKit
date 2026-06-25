@@ -7,7 +7,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
-import { Colors } from '../theme/colors';
+import { Colors, Typography } from '../theme/colors';
 import { SEVERITIES, VULN_TYPES } from '../data/framework';
 import { saveFinding } from '../data/storage';
 import { BHInput } from './AddTargetScreen';
@@ -176,8 +176,8 @@ export default function AddFindingScreen({ navigation, route }) {
             const isSel = calcMetrics[key] === opt.value;
             return (
               <TouchableOpacity key={opt.value} onPress={() => setCalcMetrics(prev => ({ ...prev, [key]: opt.value }))}
-                style={[styles.calcOptChip, isSel && { borderColor: Colors.accent, backgroundColor: Colors.accent + '22' }]}>
-                <Text style={[styles.calcOptText, isSel && { color: Colors.accent }]}>{opt.label}</Text>
+                style={[styles.calcOptChip, isSel && { borderColor: Colors.accent, backgroundColor: Colors.accent + '15' }]}>
+                <Text style={[styles.calcOptText, isSel && { color: Colors.accent, fontFamily: Typography.fontFamilyBold }]}>{opt.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -212,8 +212,8 @@ export default function AddFindingScreen({ navigation, route }) {
             const sel   = severity === s;
             return (
               <TouchableOpacity key={s} onPress={() => setSeverity(s)}
-                style={[styles.sevChip, sel && { borderColor: color, backgroundColor: color + '33' }]}>
-                <Text style={[styles.sevText, sel && { color }]}>{s}</Text>
+                style={[styles.sevChip, sel && { borderColor: color, backgroundColor: color + '22' }]}>
+                <Text style={[styles.sevText, sel && { color, fontFamily: Typography.fontFamilyBold }]}>{s}</Text>
               </TouchableOpacity>
             );
           })}
@@ -223,14 +223,14 @@ export default function AddFindingScreen({ navigation, route }) {
         <Text style={styles.label}>VULNERABILITY TYPE</Text>
         <TouchableOpacity style={styles.dropdownBtn} onPress={() => setShowVulns(!showVulns)}>
           <Text style={styles.dropdownValue}>{vulnType}</Text>
-          <Ionicons name={showVulns ? 'chevron-up' : 'chevron-down'} size={16} color={Colors.textDim} />
+          <Ionicons name={showVulns ? 'chevron-up' : 'chevron-down'} size={16} color={Colors.textMuted} />
         </TouchableOpacity>
         {showVulns && (
           <View style={styles.dropdownList}>
             {VULN_TYPES.map(v => (
               <TouchableOpacity key={v} onPress={() => { setVulnType(v); setShowVulns(false); }}
-                style={[styles.dropdownItem, vulnType === v && { backgroundColor: Colors.red + '22' }]}>
-                <Text style={[styles.dropdownItemText, vulnType === v && { color: Colors.red }]}>{v}</Text>
+                style={[styles.dropdownItem, vulnType === v && { backgroundColor: Colors.red + '15' }]}>
+                <Text style={[styles.dropdownItemText, vulnType === v && { color: Colors.red, fontFamily: Typography.fontFamilyBold }]}>{v}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -255,18 +255,18 @@ export default function AddFindingScreen({ navigation, route }) {
           style={[styles.multiInput, { height: 120 }]} />
 
         {/* Impact */}
-        <Text style={[styles.label, { marginTop: 14 }]}>IMPACT</Text>
+        <Text style={[styles.label, { marginTop: 16 }]}>IMPACT</Text>
         <TextInput value={impact} onChangeText={setImpact}
           placeholder="Describe the real-world impact…"
           placeholderTextColor={Colors.textDim} multiline textAlignVertical="top"
           style={[styles.multiInput, { height: 80 }]} />
 
         {/* Remediation */}
-        <Text style={[styles.label, { marginTop: 14 }]}>REMEDIATION</Text>
+        <Text style={[styles.label, { marginTop: 16 }]}>REMEDIATION</Text>
         <TextInput value={remediation} onChangeText={setRemediation}
           placeholder="Suggested fix…"
           placeholderTextColor={Colors.textDim} multiline textAlignVertical="top"
-          style={[styles.multiInput, { height: 80, marginBottom: 16 }]} />
+          style={[styles.multiInput, { height: 80, marginBottom: 18 }]} />
 
         {/* Screenshot Picker */}
         <Text style={styles.label}>SCREENSHOT ATTACHMENT</Text>
@@ -376,35 +376,36 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface, paddingHorizontal: 16,
     paddingTop: 52, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace' },
-  saveBtn:     { fontSize: 14, color: Colors.red, fontWeight: '700', fontFamily: 'monospace' },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  saveBtn:     { fontSize: 14, color: Colors.red, fontWeight: '700', fontFamily: Typography.fontFamilyBold },
   scroll:      { padding: 16, paddingBottom: 60 },
-  label:       { fontSize: 10, color: Colors.textDim, letterSpacing: 1.5, fontFamily: 'monospace', marginBottom: 8 },
+  label:       { fontSize: 10, color: Colors.textDim, letterSpacing: 1.5, fontFamily: Typography.fontFamilyBold, marginBottom: 8 },
 
   severityRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 16 },
   sevChip: {
-    borderWidth: 1, borderColor: Colors.border, borderRadius: 6,
-    paddingHorizontal: 12, paddingVertical: 7,
+    borderWidth: 1, borderColor: Colors.border, borderRadius: 8,
+    paddingHorizontal: 12, paddingVertical: 8,
+    backgroundColor: Colors.surface,
   },
-  sevText: { fontSize: 12, color: Colors.textDim, fontFamily: 'monospace' },
+  sevText: { fontSize: 12, color: Colors.textDim, fontFamily: Typography.fontFamily },
 
   dropdownBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border,
-    borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8,
+    backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
+    borderRadius: 8, paddingHorizontal: 12, paddingVertical: 12, marginBottom: 8,
   },
-  dropdownValue: { fontSize: 13, color: Colors.textPrimary, fontFamily: 'monospace' },
+  dropdownValue: { fontSize: 13, color: Colors.textPrimary, fontFamily: Typography.fontFamily },
   dropdownList: {
-    backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border,
+    backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
     borderRadius: 8, marginBottom: 16, overflow: 'hidden',
   },
-  dropdownItem: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: Colors.border },
-  dropdownItemText: { fontSize: 13, color: Colors.textSecondary, fontFamily: 'monospace' },
+  dropdownItem: { paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  dropdownItemText: { fontSize: 13, color: Colors.textSecondary, fontFamily: Typography.fontFamily },
 
   multiInput: {
-    backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border,
+    backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
     borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10,
-    color: Colors.textPrimary, fontSize: 12, fontFamily: 'monospace',
+    color: Colors.textPrimary, fontSize: 13, fontFamily: Typography.mono,
   },
   
   // CVSS Row
@@ -419,9 +420,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: Colors.accent + '22',
+    backgroundColor: Colors.accent + '15',
     borderWidth: 1,
-    borderColor: Colors.accent,
+    borderColor: Colors.accent + '55',
     borderRadius: 8,
     paddingHorizontal: 16,
     height: 42,
@@ -431,7 +432,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Colors.accent,
     fontWeight: 'bold',
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
 
   // Screenshot styles
@@ -451,7 +452,7 @@ const styles = StyleSheet.create({
     color: Colors.red,
     fontSize: 13,
     fontWeight: 'bold',
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
   screenshotPreviewContainer: {
     position: 'relative',
@@ -472,7 +473,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 10,
     right: 10,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(0,0,0,0.75)',
     borderRadius: 20,
     padding: 6,
   },
@@ -490,7 +491,7 @@ const styles = StyleSheet.create({
     maxHeight: '85%',
     paddingBottom: Platform.OS === 'ios' ? 34 : 16,
     borderTopWidth: 1,
-    borderTopColor: Colors.borderLight,
+    borderTopColor: Colors.border,
   },
   calcModalHeader: {
     flexDirection: 'row',
@@ -504,7 +505,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
   calcScroll: {
     padding: 16,
@@ -513,7 +514,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surfaceVariant,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 16,
     alignItems: 'center',
     marginBottom: 20,
@@ -522,19 +523,19 @@ const styles = StyleSheet.create({
     fontSize: 36,
     fontWeight: 'bold',
     color: Colors.accent,
-    fontFamily: 'monospace',
+    fontFamily: Typography.mono,
   },
   calcBannerSev: {
     fontSize: 14,
     fontWeight: 'bold',
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     marginTop: 4,
   },
   calcGroupTitle: {
     fontSize: 10,
     fontWeight: 'bold',
     color: Colors.textDim,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     letterSpacing: 1.5,
     marginBottom: 10,
     marginTop: 10,
@@ -543,9 +544,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   calcFieldLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textSecondary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamily,
     marginBottom: 6,
   },
   calcOptionsRow: {
@@ -556,14 +557,15 @@ const styles = StyleSheet.create({
   calcOptChip: {
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: Colors.surface,
   },
   calcOptText: {
     fontSize: 11,
     color: Colors.textMuted,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamily,
   },
   calcApplyBtn: {
     backgroundColor: Colors.accent,
@@ -576,6 +578,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: '#000',
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
 });

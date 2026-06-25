@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { Colors } from '../theme/colors';
+import { Colors, Typography } from '../theme/colors';
 import { getTargets, getAllFindings } from '../data/storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -104,9 +104,9 @@ export default function GlobalSearchScreen({ navigation }) {
     };
 
     return (
-      <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.8}>
+      <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.82}>
         <View style={styles.cardLeft}>
-          <View style={[styles.iconWrapper, { backgroundColor: badgeColor + '22' }]}>
+          <View style={[styles.iconWrapper, { backgroundColor: badgeColor + '15' }]}>
             <Ionicons name={icon} size={18} color={badgeColor} />
           </View>
           <View style={styles.cardTextContent}>
@@ -114,7 +114,7 @@ export default function GlobalSearchScreen({ navigation }) {
             <Text style={styles.cardSubtitle} numberOfLines={1}>{subtitle}</Text>
           </View>
         </View>
-        <View style={[styles.typeBadge, { borderColor: badgeColor, backgroundColor: badgeColor + '11' }]}>
+        <View style={[styles.typeBadge, { borderColor: badgeColor, backgroundColor: badgeColor + '15' }]}>
           <Text style={[styles.typeBadgeText, { color: badgeColor }]}>{badgeText}</Text>
         </View>
       </TouchableOpacity>
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: Colors.surface,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamily,
     fontSize: 13,
     padding: 0,
   },
@@ -219,10 +219,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 8,
+    borderRadius: 12,
     padding: 12,
     gap: 12,
   },
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   iconWrapper: {
     width: 32,
     height: 32,
-    borderRadius: 6,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -244,25 +244,25 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   cardTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
   cardSubtitle: {
-    fontSize: 10,
+    fontSize: 11,
     color: Colors.textMuted,
-    fontFamily: 'monospace',
+    fontFamily: Typography.mono,
   },
   typeBadge: {
     borderWidth: 1,
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
   typeBadgeText: {
     fontSize: 9,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     fontWeight: 'bold',
   },
   emptyContainer: {
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   emptyText: {
     color: Colors.textDim,
     fontSize: 12,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamily,
     textAlign: 'center',
     paddingHorizontal: 32,
     lineHeight: 18,

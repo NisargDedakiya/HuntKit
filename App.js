@@ -8,7 +8,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
-import { Colors } from './src/theme/colors';
+import { Colors, Typography } from './src/theme/colors';
 
 // Screens
 import DashboardScreen from './src/screens/DashboardScreen';
@@ -44,7 +44,7 @@ function TabNavigator() {
         },
         tabBarActiveTintColor: Colors.accent,
         tabBarInactiveTintColor: Colors.textDim,
-        tabBarLabelStyle: { fontSize: 9, fontFamily: 'monospace' },
+        tabBarLabelStyle: { fontSize: 9, fontFamily: Typography.fontFamilyBold, fontWeight: '600' },
         tabBarIcon: ({ focused, color }) => {
           const icons = {
             Dashboard: focused ? 'grid' : 'grid-outline',

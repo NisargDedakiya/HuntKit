@@ -8,7 +8,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
-import { Colors } from '../theme/colors';
+import { Colors, Typography } from '../theme/colors';
 import { EmptyState } from '../components';
 import { getTargets, getNotesForTarget, saveNote, deleteNote } from '../data/storage';
 import { NOTE_CATEGORIES } from '../data/framework';
@@ -102,18 +102,20 @@ export default function NotesScreen({ navigation, route }) {
 
       {/* Target selector */}
       {targets.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}
-          style={styles.targetRow} contentContainerStyle={{ padding: 10, gap: 8 }}>
-          {targets.map(t => {
-            const sel = t.id === selectedId;
-            return (
-              <TouchableOpacity key={t.id} onPress={() => setSelectedId(t.id)}
-                style={[styles.targetChip, sel && { borderColor: Colors.purple, backgroundColor: Colors.purple + '22' }]}>
-                <Text style={[styles.targetChipText, sel && { color: Colors.purple }]}>{t.name}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        <View style={{ maxHeight: 54 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}
+            style={styles.targetRow} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, gap: 8 }}>
+            {targets.map(t => {
+              const sel = t.id === selectedId;
+              return (
+                <TouchableOpacity key={t.id} onPress={() => setSelectedId(t.id)}
+                  style={[styles.targetChip, sel && { borderColor: Colors.purple, backgroundColor: Colors.purple + '15' }]}>
+                  <Text style={[styles.targetChipText, sel && { color: Colors.purple, fontFamily: Typography.fontFamilyBold }]}>{t.name}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
       )}
 
       {!selectedId ? (
@@ -122,28 +124,30 @@ export default function NotesScreen({ navigation, route }) {
         <>
           {/* Search */}
           <View style={styles.searchRow}>
-            <Ionicons name="search" size={16} color={Colors.textDim} style={{ marginRight: 8 }} />
+            <Ionicons name="search" size={16} color={Colors.textMuted} style={{ marginRight: 8 }} />
             <TextInput value={search} onChangeText={setSearch} placeholder="Search notes…"
               placeholderTextColor={Colors.textDim} style={styles.searchInput} />
           </View>
 
           {/* Category filter */}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}
-            style={{ maxHeight: 44 }} contentContainerStyle={{ paddingHorizontal: 14, gap: 6, alignItems: 'center' }}>
-            <TouchableOpacity onPress={() => setActiveCat(null)}
-              style={[styles.catChip, !activeCategory && { borderColor: Colors.purple, backgroundColor: Colors.purple + '22' }]}>
-              <Text style={[styles.catText, !activeCategory && { color: Colors.purple }]}>All</Text>
-            </TouchableOpacity>
-            {NOTE_CATEGORIES.map(cat => {
-              const sel = activeCategory === cat.key;
-              return (
-                <TouchableOpacity key={cat.key} onPress={() => setActiveCat(sel ? null : cat.key)}
-                  style={[styles.catChip, sel && { borderColor: Colors.purple, backgroundColor: Colors.purple + '22' }]}>
-                  <Text style={[styles.catText, sel && { color: Colors.purple }]}>{cat.emoji} {cat.key}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+          <View style={{ maxHeight: 44 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center', paddingVertical: 6 }}>
+              <TouchableOpacity onPress={() => setActiveCat(null)}
+                style={[styles.catChip, !activeCategory && { borderColor: Colors.purple, backgroundColor: Colors.purple + '15' }]}>
+                <Text style={[styles.catText, !activeCategory && { color: Colors.purple, fontFamily: Typography.fontFamilyBold }]}>All</Text>
+              </TouchableOpacity>
+              {NOTE_CATEGORIES.map(cat => {
+                const sel = activeCategory === cat.key;
+                return (
+                  <TouchableOpacity key={cat.key} onPress={() => setActiveCat(sel ? null : cat.key)}
+                    style={[styles.catChip, sel && { borderColor: Colors.purple, backgroundColor: Colors.purple + '15' }]}>
+                    <Text style={[styles.catText, sel && { color: Colors.purple, fontFamily: Typography.fontFamilyBold }]}>{cat.emoji} {cat.key}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
 
           {filtered.length === 0 ? (
             <EmptyState emoji="📋" title="No Notes Yet" subtitle={"Tap + to add a note"} />
@@ -151,7 +155,7 @@ export default function NotesScreen({ navigation, route }) {
             <FlatList
               data={filtered}
               keyExtractor={n => n.id}
-              contentContainerStyle={{ padding: 14, paddingBottom: 80, gap: 10 }}
+              contentContainerStyle={{ padding: 16, paddingBottom: 80, gap: 12 }}
               renderItem={({ item }) => (
                 <Swipeable
                   ref={ref => {
@@ -181,14 +185,14 @@ function NoteCard({ note, onPin, onDelete }) {
   return (
     <View style={[styles.noteCard, note.isPinned && styles.noteCardPinned]}>
       <View style={styles.noteTop}>
-        <Text style={styles.noteCat}>{cat?.emoji} {note.category}</Text>
+        <Text style={styles.noteCat}>{cat?.emoji} {note.category.toUpperCase()}</Text>
         <View style={styles.noteActions}>
           <TouchableOpacity onPress={onPin} style={{ padding: 4 }}>
             <Ionicons name={note.isPinned ? 'push-pin' : 'push-pin-outline'} size={14}
-              color={note.isPinned ? Colors.amber : Colors.textDim} />
+              color={note.isPinned ? Colors.amber : Colors.textMuted} />
           </TouchableOpacity>
           <TouchableOpacity onPress={onDelete} style={{ padding: 4 }}>
-            <Ionicons name="trash-outline" size={14} color={Colors.textDim} />
+            <Ionicons name="trash-outline" size={14} color={Colors.textMuted} />
           </TouchableOpacity>
         </View>
       </View>
@@ -206,27 +210,27 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface, paddingHorizontal: 16,
     paddingTop: 52, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: Colors.purple, fontFamily: 'monospace' },
-  addBtn: { backgroundColor: Colors.purple + '22', borderWidth: 1, borderColor: Colors.purple, borderRadius: 8, padding: 8 },
-  targetRow: { backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.border, maxHeight: 54 },
-  targetChip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 6 },
-  targetChipText: { fontSize: 12, color: Colors.textMuted, fontFamily: 'monospace' },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  addBtn: { backgroundColor: Colors.purple + '15', borderWidth: 1, borderColor: Colors.purple + '66', borderRadius: 8, padding: 8 },
+  targetRow: { backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  targetChip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: Colors.surface },
+  targetChipText: { fontSize: 12, color: Colors.textMuted, fontFamily: Typography.fontFamily },
   searchRow: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: Colors.surfaceVariant, borderBottomWidth: 1, borderBottomColor: Colors.border,
-    paddingHorizontal: 14, paddingVertical: 10,
+    backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.border,
+    paddingHorizontal: 16, paddingVertical: 10,
   },
-  searchInput: { flex: 1, color: Colors.textPrimary, fontSize: 13, fontFamily: 'monospace' },
-  catChip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 4 },
-  catText: { fontSize: 11, color: Colors.textMuted, fontFamily: 'monospace' },
-  noteCard: { backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border, borderRadius: 10, padding: 12, gap: 6 },
-  noteCardPinned: { borderColor: Colors.purple + '55' },
+  searchInput: { flex: 1, color: Colors.textPrimary, fontSize: 13, fontFamily: Typography.fontFamily },
+  catChip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: Colors.surface },
+  catText: { fontSize: 11, color: Colors.textMuted, fontFamily: Typography.fontFamily },
+  noteCard: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 14, gap: 6 },
+  noteCardPinned: { borderColor: Colors.purple + '77', backgroundColor: Colors.surfaceVariant + '11' },
   noteTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  noteActions: { flexDirection: 'row', gap: 4 },
-  noteCat: { fontSize: 9, color: Colors.textDim, fontFamily: 'monospace' },
-  noteTitle: { fontSize: 13, fontWeight: '600', color: Colors.textPrimary, fontFamily: 'monospace' },
-  noteBody: { fontSize: 11, color: Colors.textMuted, fontFamily: 'monospace' },
-  noteDate: { fontSize: 9, color: Colors.textDim, fontFamily: 'monospace', marginTop: 4 },
+  noteActions: { flexDirection: 'row', gap: 6 },
+  noteCat: { fontSize: 9, color: Colors.textDim, fontFamily: Typography.fontFamilyBold, letterSpacing: 1 },
+  noteTitle: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  noteBody: { fontSize: 12, color: Colors.textMuted, fontFamily: Typography.fontFamily, lineHeight: 18 },
+  noteDate: { fontSize: 10, color: Colors.textDim, fontFamily: Typography.mono, marginTop: 4 },
   
   // Swipe styles
   deleteSwipeBtn: {
@@ -235,15 +239,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 80,
     height: '100%',
-    borderRadius: 10,
+    borderRadius: 12,
     flexDirection: 'column',
     gap: 4,
     alignSelf: 'flex-end',
   },
   deleteSwipeText: {
     color: '#fff',
-    fontSize: 10,
-    fontFamily: 'monospace',
+    fontSize: 11,
+    fontFamily: Typography.fontFamilyBold,
     fontWeight: 'bold',
   },
 });

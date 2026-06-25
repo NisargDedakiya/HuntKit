@@ -2,7 +2,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet, Dimensions, StatusBar } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { Colors } from '../theme/colors';
+import { Colors, Typography } from '../theme/colors';
 import { getTargets, getAllFindings, getTasks } from '../data/storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SectionHeader } from '../components';
@@ -130,7 +130,7 @@ export default function AnalyticsScreen() {
             const pct = (count / maxVal) * 100;
             return (
               <View key={sev} style={styles.barRow}>
-                <Text style={[styles.barLabel, { color }]}>{sev.toUpperCase().padEnd(9)}</Text>
+                <Text style={[styles.barLabel, { color }]}>{sev.toUpperCase()}</Text>
                 <View style={styles.barWrapper}>
                   <View style={[styles.barFill, { width: `${pct}%`, backgroundColor: color }]} />
                 </View>
@@ -167,29 +167,29 @@ export default function AnalyticsScreen() {
 
         {/* Top 3 Vulnerabilities & Monthly Timeline */}
         <View style={styles.gridContainer}>
-          <View style={[styles.gridCell, { marginRight: 5 }]}>
-            <SectionHeader title="Top Vuln Types" />
+          <View style={[styles.gridCell, { marginRight: 6 }]}>
+            <SectionHeader title="Top Vulns" />
             <View style={[styles.sectionCard, { flex: 1, minHeight: 140 }]}>
               {topVulns.length === 0 ? (
-                <Text style={styles.emptyText}>No vulnerabilities logged.</Text>
+                <Text style={styles.emptyText}>No data.</Text>
               ) : (
                 topVulns.map(([type, count], i) => (
                   <View key={type} style={styles.topVulnItem}>
                     <Text style={styles.topVulnRank}>#{i + 1}</Text>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.topVulnName} numberOfLines={1}>{type}</Text>
-                      <Text style={styles.topVulnSub}>{count} findings</Text>
+                      <Text style={styles.topVulnSub}>{count} bugs</Text>
                     </View>
                   </View>
                 ))
               )}
             </View>
           </View>
-          <View style={[styles.gridCell, { marginLeft: 5 }]}>
-            <SectionHeader title="Monthly Findings" />
+          <View style={[styles.gridCell, { marginLeft: 6 }]}>
+            <SectionHeader title="Timeline" />
             <View style={[styles.sectionCard, { flex: 1, minHeight: 140 }]}>
               {monthlyTimeline.length === 0 ? (
-                <Text style={styles.emptyText}>No monthly findings data.</Text>
+                <Text style={styles.emptyText}>No data.</Text>
               ) : (
                 monthlyTimeline.map(([month, count]) => {
                   const [, m] = month.split('-');
@@ -210,7 +210,7 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* Target Framework Completion */}
-        <SectionHeader title="Framework Completion per Target" />
+        <SectionHeader title="Framework Completion" />
         <View style={[styles.sectionCard, { marginBottom: 30 }]}>
           {frameworkCompletion.length === 0 ? (
             <Text style={styles.emptyText}>No targets available.</Text>
@@ -219,7 +219,7 @@ export default function AnalyticsScreen() {
               <View key={item.id} style={styles.completionRow}>
                 <View style={styles.completionInfo}>
                   <Text style={styles.completionName} numberOfLines={1}>{item.name}</Text>
-                  <Text style={styles.completionPct}>{item.pct}% Complete</Text>
+                  <Text style={styles.completionPct}>{item.pct}%</Text>
                 </View>
                 <View style={styles.completionBarContainer}>
                   <View style={[styles.completionBarFill, { width: `${item.pct}%`, backgroundColor: item.pct === 100 ? Colors.green : Colors.accent }]} />
@@ -261,9 +261,6 @@ function useMemoStreak(targets, findings, notes) {
 
     if (dates.size === 0) return 0;
 
-    // Sort unique dates ascending
-    const sorted = Array.from(dates).sort((a, b) => a.localeCompare(b));
-    
     // Check active streak ending today or yesterday
     const todayStr = getFormattedDate(new Date());
     const yesterdayStr = getFormattedDate(new Date(Date.now() - 86400000));
@@ -299,31 +296,31 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface, paddingHorizontal: 16,
     paddingTop: 52, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: Colors.accent, fontFamily: 'monospace' },
-  headerSub:   { fontSize: 11, color: Colors.textDim, fontFamily: 'monospace', marginTop: 2 },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  headerSub:   { fontSize: 11, color: Colors.textMuted, fontFamily: Typography.fontFamily, marginTop: 2 },
   scroll: { padding: 16 },
   
-  topMetricsRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
+  topMetricsRow: { flexDirection: 'row', gap: 12, marginBottom: 14 },
   metricBox: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 14,
     gap: 12,
   },
   metricEmoji: { fontSize: 24 },
-  metricVal: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace' },
-  metricLabel: { fontSize: 9, color: Colors.textDim, fontFamily: 'monospace', marginTop: 2 },
+  metricVal: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.mono },
+  metricLabel: { fontSize: 9, color: Colors.textMuted, fontFamily: Typography.fontFamilyBold, marginTop: 2 },
 
   sectionCard: {
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 16,
     marginBottom: 14,
   },
@@ -335,15 +332,15 @@ const styles = StyleSheet.create({
     marginVertical: 6,
   },
   barLabel: {
-    width: 80,
+    width: 70,
     fontSize: 10,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     fontWeight: 'bold',
   },
   barWrapper: {
     flex: 1,
     height: 10,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceVariant,
     borderRadius: 5,
     overflow: 'hidden',
     marginHorizontal: 10,
@@ -355,7 +352,7 @@ const styles = StyleSheet.create({
   barCount: {
     fontSize: 11,
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.mono,
     fontWeight: '700',
     width: 20,
     textAlign: 'right',
@@ -368,22 +365,22 @@ const styles = StyleSheet.create({
   platInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    marginBottom: 6,
   },
   platName: {
-    fontSize: 12,
+    fontSize: 13,
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     fontWeight: '700',
   },
   platCount: {
-    fontSize: 10,
+    fontSize: 11,
     color: Colors.textMuted,
-    fontFamily: 'monospace',
+    fontFamily: Typography.mono,
   },
   platBarContainer: {
     height: 6,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceVariant,
     borderRadius: 3,
     overflow: 'hidden',
   },
@@ -405,7 +402,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },
@@ -413,35 +410,35 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     color: Colors.amber,
-    fontFamily: 'monospace',
+    fontFamily: Typography.mono,
   },
   topVulnName: {
     fontSize: 12,
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
   topVulnSub: {
-    fontSize: 9,
-    color: Colors.textDim,
-    fontFamily: 'monospace',
+    fontSize: 10,
+    color: Colors.textMuted,
+    fontFamily: Typography.mono,
   },
 
   // Timeline
   timelineItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 4,
+    marginVertical: 6,
   },
   timelineLabel: {
     fontSize: 11,
     color: Colors.textSecondary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     width: 32,
   },
   timelineBarWrapper: {
     flex: 1,
     height: 6,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceVariant,
     borderRadius: 3,
     overflow: 'hidden',
     marginHorizontal: 8,
@@ -452,9 +449,9 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   timelineCount: {
-    fontSize: 10,
+    fontSize: 11,
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.mono,
     width: 14,
     textAlign: 'right',
   },
@@ -466,24 +463,24 @@ const styles = StyleSheet.create({
   completionInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    marginBottom: 6,
   },
   completionName: {
-    fontSize: 12,
+    fontSize: 13,
     color: Colors.textPrimary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     fontWeight: '700',
     flex: 1,
     marginRight: 10,
   },
   completionPct: {
-    fontSize: 10,
+    fontSize: 11,
     color: Colors.textMuted,
-    fontFamily: 'monospace',
+    fontFamily: Typography.mono,
   },
   completionBarContainer: {
     height: 8,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceVariant,
     borderRadius: 4,
     overflow: 'hidden',
   },
@@ -495,7 +492,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 11,
     color: Colors.textDim,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamily,
     textAlign: 'center',
     paddingVertical: 20,
   },

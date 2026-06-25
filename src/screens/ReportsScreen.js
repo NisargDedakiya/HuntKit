@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../theme/colors';
+import { Colors, Typography } from '../theme/colors';
 import { SeverityBadge, EmptyState } from '../components';
 import { getTargets, getAllFindings, saveFinding, deleteFinding } from '../data/storage';
 import { SEVERITIES, FINDING_STATUSES } from '../data/framework';
@@ -137,42 +137,46 @@ ${f.remediation || 'No remediation provided.'}`;
 
       {/* Target filter */}
       {targets.length > 0 && (
+        <View style={{ maxHeight: 52 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}
+            style={styles.filterRow} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingVertical: 10 }}>
+            <TouchableOpacity onPress={() => setFilterTarget(null)}
+              style={[styles.chip, !filterTarget && { borderColor: Colors.red, backgroundColor: Colors.red + '15' }]}>
+              <Text style={[styles.chipText, !filterTarget && { color: Colors.red, fontFamily: Typography.fontFamilyBold }]}>All Targets</Text>
+            </TouchableOpacity>
+            {targets.map(t => {
+              const sel = filterTarget === t.id;
+              return (
+                <TouchableOpacity key={t.id} onPress={() => setFilterTarget(sel ? null : t.id)}
+                  style={[styles.chip, sel && { borderColor: Colors.red, backgroundColor: Colors.red + '15' }]}>
+                  <Text style={[styles.chipText, sel && { color: Colors.red, fontFamily: Typography.fontFamilyBold }]}>{t.name}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
+
+      {/* Severity filter */}
+      <View style={{ maxHeight: 52 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}
-          style={styles.filterRow} contentContainerStyle={{ paddingHorizontal: 12, gap: 6, paddingVertical: 8 }}>
-          <TouchableOpacity onPress={() => setFilterTarget(null)}
-            style={[styles.chip, !filterTarget && { borderColor: Colors.red, backgroundColor: Colors.red + '22' }]}>
-            <Text style={[styles.chipText, !filterTarget && { color: Colors.red }]}>All</Text>
+          style={styles.filterRow} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingVertical: 10 }}>
+          <TouchableOpacity onPress={() => setFilterSev(null)}
+            style={[styles.chip, !filterSev && { borderColor: Colors.textMuted, backgroundColor: Colors.textMuted + '15' }]}>
+            <Text style={[styles.chipText, !filterSev && { color: Colors.textSecondary, fontFamily: Typography.fontFamilyBold }]}>All Severities</Text>
           </TouchableOpacity>
-          {targets.map(t => {
-            const sel = filterTarget === t.id;
+          {SEVERITIES.map(s => {
+            const sel = filterSev === s;
+            const color = Colors.severity[s];
             return (
-              <TouchableOpacity key={t.id} onPress={() => setFilterTarget(sel ? null : t.id)}
-                style={[styles.chip, sel && { borderColor: Colors.red, backgroundColor: Colors.red + '22' }]}>
-                <Text style={[styles.chipText, sel && { color: Colors.red }]}>{t.name}</Text>
+              <TouchableOpacity key={s} onPress={() => setFilterSev(sel ? null : s)}
+                style={[styles.chip, sel && { borderColor: color, backgroundColor: color + '15' }]}>
+                <Text style={[styles.chipText, sel && { color, fontFamily: Typography.fontFamilyBold }]}>{s}</Text>
               </TouchableOpacity>
             );
           })}
         </ScrollView>
-      )}
-
-      {/* Severity filter */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}
-        style={styles.filterRow} contentContainerStyle={{ paddingHorizontal: 12, gap: 6, paddingVertical: 8 }}>
-        <TouchableOpacity onPress={() => setFilterSev(null)}
-          style={[styles.chip, !filterSev && { borderColor: Colors.textMuted, backgroundColor: Colors.textMuted + '22' }]}>
-          <Text style={[styles.chipText, !filterSev && { color: Colors.textMuted }]}>All Severity</Text>
-        </TouchableOpacity>
-        {SEVERITIES.map(s => {
-          const sel = filterSev === s;
-          const color = Colors.severity[s];
-          return (
-            <TouchableOpacity key={s} onPress={() => setFilterSev(sel ? null : s)}
-              style={[styles.chip, sel && { borderColor: color, backgroundColor: color + '22' }]}>
-              <Text style={[styles.chipText, sel && { color }]}>{s}</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+      </View>
 
       {filtered.length === 0 ? (
         <EmptyState emoji="🐛" title="No Findings Yet" subtitle={"Tap + to log your first bug"} />
@@ -180,7 +184,7 @@ ${f.remediation || 'No remediation provided.'}`;
         <FlatList
           data={filtered}
           keyExtractor={f => f.id}
-          contentContainerStyle={{ padding: 14, paddingBottom: 80, gap: 10 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: 80, gap: 12 }}
           renderItem={({ item }) => (
             <Swipeable
               ref={ref => {
@@ -223,7 +227,7 @@ function FindingCard({ finding, onStatusChange, onDelete, onOpenImage, onCopyRep
   const [showStatuses, setShowStatuses] = useState(false);
   const sevColor = Colors.severity[finding.severity] || Colors.textMuted;
   return (
-    <View style={[styles.findingCard, { borderColor: sevColor + '44' }]}>
+    <View style={[styles.findingCard, { borderColor: Colors.border }]}>
       <TouchableOpacity onPress={() => setShowStatuses(!showStatuses)} activeOpacity={0.85}>
         <View style={styles.findingTop}>
           <View style={{ flex: 1 }}>
@@ -234,7 +238,11 @@ function FindingCard({ finding, onStatusChange, onDelete, onOpenImage, onCopyRep
                 <Text style={styles.vulnText}>{finding.vulnType}</Text>
               </View>
             </View>
-            {finding.endpoint ? <Text style={styles.endpoint} numberOfLines={1}>{finding.endpoint}</Text> : null}
+            {finding.endpoint ? (
+              <View style={styles.endpointWrapper}>
+                <Text style={styles.endpoint} numberOfLines={1}>{finding.endpoint}</Text>
+              </View>
+            ) : null}
           </View>
           <View style={styles.findingRight}>
             <View style={[styles.statusTag]}>
@@ -259,7 +267,9 @@ function FindingCard({ finding, onStatusChange, onDelete, onOpenImage, onCopyRep
           {finding.stepsToReproduce ? (
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>STEPS TO REPRODUCE</Text>
-              <Text style={styles.detailValue}>{finding.stepsToReproduce}</Text>
+              <View style={styles.codeBlock}>
+                <Text style={styles.codeText}>{finding.stepsToReproduce}</Text>
+              </View>
             </View>
           ) : null}
 
@@ -285,7 +295,7 @@ function FindingCard({ finding, onStatusChange, onDelete, onOpenImage, onCopyRep
                 <Image source={{ uri: finding.screenshotUri }} style={styles.thumbnail} />
                 <View style={styles.thumbnailOverlay}>
                   <Ionicons name="expand" size={14} color="#fff" />
-                  <Text style={styles.thumbnailText}>VIEW FULL</Text>
+                  <Text style={styles.thumbnailText}>VIEW FULL SCREEN</Text>
                 </View>
               </TouchableOpacity>
             </View>
@@ -294,11 +304,11 @@ function FindingCard({ finding, onStatusChange, onDelete, onOpenImage, onCopyRep
           {/* Export / copy report actions */}
           <View style={styles.exportRow}>
             <TouchableOpacity style={[styles.exportBtn, { borderColor: Colors.accent }]} onPress={onCopyReport}>
-              <Ionicons name="copy-outline" size={13} color={Colors.accent} />
+              <Ionicons name="copy-outline" size={14} color={Colors.accent} />
               <Text style={[styles.exportBtnText, { color: Colors.accent }]}>Copy Report</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.exportBtn, { borderColor: Colors.green }]} onPress={onExportReport}>
-              <Ionicons name="share-outline" size={13} color={Colors.green} />
+              <Ionicons name="share-outline" size={14} color={Colors.green} />
               <Text style={[styles.exportBtnText, { color: Colors.green }]}>Export Text</Text>
             </TouchableOpacity>
           </View>
@@ -306,18 +316,18 @@ function FindingCard({ finding, onStatusChange, onDelete, onOpenImage, onCopyRep
           {/* Status update flow */}
           <Text style={styles.detailLabel}>UPDATE STATUS</Text>
           <View style={styles.statusFlow}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 5 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 4 }}>
               {FINDING_STATUSES.map(st => {
                 const sel = finding.status === st;
                 return (
                   <TouchableOpacity key={st} onPress={() => onStatusChange(st)}
-                    style={[styles.statusChip, sel && { borderColor: Colors.green, backgroundColor: Colors.green + '22' }]}>
-                    <Text style={[styles.statusChipText, sel && { color: Colors.green }]}>{st}</Text>
+                    style={[styles.statusChip, sel && { borderColor: Colors.green, backgroundColor: Colors.green + '15' }]}>
+                    <Text style={[styles.statusChipText, sel && { color: Colors.green, fontFamily: Typography.fontFamilyBold }]}>{st}</Text>
                   </TouchableOpacity>
                 );
               })}
               <TouchableOpacity onPress={onDelete} style={styles.deleteBtn}>
-                <Ionicons name="trash-outline" size={13} color={Colors.red} />
+                <Ionicons name="trash-outline" size={14} color={Colors.red} />
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -334,53 +344,77 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface, paddingHorizontal: 16,
     paddingTop: 52, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: Colors.red, fontFamily: 'monospace' },
-  headerSub:   { fontSize: 11, color: Colors.textDim, fontFamily: 'monospace', marginTop: 2 },
-  addBtn: { backgroundColor: Colors.red + '22', borderWidth: 1, borderColor: Colors.red, borderRadius: 8, padding: 8 },
-  filterRow: { backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.border, maxHeight: 52 },
-  chip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 5 },
-  chipText: { fontSize: 11, color: Colors.textMuted, fontFamily: 'monospace' },
-  findingCard: { backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderRadius: 10, overflow: 'hidden' },
-  findingTop: { flexDirection: 'row', padding: 14, gap: 10 },
-  findingTitle: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace', marginBottom: 8 },
-  findingMeta: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginBottom: 6 },
-  vulnTag: { backgroundColor: Colors.border, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
-  vulnText: { fontSize: 10, color: Colors.textMuted, fontFamily: 'monospace' },
-  endpoint: { fontSize: 10, color: Colors.accent, fontFamily: 'monospace' },
-  findingRight: { alignItems: 'flex-end', gap: 4 },
-  statusTag: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
-  statusText: { fontSize: 9, color: Colors.textMuted, fontFamily: 'monospace' },
-  cvss: { fontSize: 10, fontFamily: 'monospace' },
-  bounty: { fontSize: 12, color: Colors.green, fontWeight: '700', fontFamily: 'monospace' },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
+  headerSub:   { fontSize: 11, color: Colors.textMuted, fontFamily: Typography.fontFamily, marginTop: 2 },
+  addBtn: { backgroundColor: Colors.red + '15', borderWidth: 1, borderColor: Colors.red + '66', borderRadius: 8, padding: 8 },
+  filterRow: { backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  chip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
+  chipText: { fontSize: 11, color: Colors.textMuted, fontFamily: Typography.fontFamily },
+  findingCard: { backgroundColor: Colors.surface, borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
+  findingTop: { flexDirection: 'row', padding: 16, gap: 12 },
+  findingTitle: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold, marginBottom: 8 },
+  findingMeta: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' },
+  vulnTag: { backgroundColor: Colors.surfaceVariant, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: Colors.border },
+  vulnText: { fontSize: 10, color: Colors.textSecondary, fontFamily: Typography.fontFamilyBold },
+  endpointWrapper: {
+    backgroundColor: Colors.surfaceVariant + '33',
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: Colors.borderLight + '15',
+    marginTop: 4,
+    alignSelf: 'flex-start',
+  },
+  endpoint: { fontSize: 10, color: Colors.accent, fontFamily: Typography.mono },
+  findingRight: { alignItems: 'flex-end', gap: 6 },
+  statusTag: { backgroundColor: Colors.surfaceVariant, borderWidth: 1, borderColor: Colors.border, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  statusText: { fontSize: 9, color: Colors.textSecondary, fontFamily: Typography.fontFamilyBold },
+  cvss: { fontSize: 11, fontFamily: Typography.mono, fontWeight: '700' },
+  bounty: { fontSize: 12, color: Colors.green, fontWeight: '700', fontFamily: Typography.mono },
   
   // Expanded Styles
   expandedContainer: {
     borderTopWidth: 1,
     borderTopColor: Colors.border,
-    padding: 14,
-    backgroundColor: Colors.bg + '33',
+    padding: 16,
+    backgroundColor: Colors.surfaceVariant + '15',
   },
   detailRow: {
-    marginBottom: 10,
+    marginBottom: 12,
   },
   detailLabel: {
     fontSize: 9,
     fontWeight: 'bold',
     color: Colors.textDim,
-    fontFamily: 'monospace',
-    letterSpacing: 1,
-    marginBottom: 4,
+    fontFamily: Typography.fontFamilyBold,
+    letterSpacing: 1.2,
+    marginBottom: 6,
   },
   detailValue: {
     fontSize: 12,
     color: Colors.textSecondary,
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamily,
+    lineHeight: 18,
+  },
+  codeBlock: {
+    backgroundColor: Colors.surfaceVariant,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 8,
+    padding: 12,
+    marginTop: 2,
+  },
+  codeText: {
+    fontSize: 11,
+    color: Colors.textPrimary,
+    fontFamily: Typography.mono,
     lineHeight: 16,
   },
   thumbnailWrapper: {
-    width: 120,
-    height: 80,
-    borderRadius: 6,
+    width: 140,
+    height: 90,
+    borderRadius: 8,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: Colors.border,
@@ -396,17 +430,17 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(0,0,0,0.65)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    paddingVertical: 2,
+    paddingVertical: 4,
   },
   thumbnailText: {
     fontSize: 8,
     color: '#fff',
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
     fontWeight: 'bold',
   },
   exportRow: {
@@ -421,18 +455,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1,
-    borderRadius: 6,
-    paddingVertical: 8,
+    borderRadius: 8,
+    paddingVertical: 10,
+    backgroundColor: Colors.surface,
   },
   exportBtnText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: 'bold',
-    fontFamily: 'monospace',
+    fontFamily: Typography.fontFamilyBold,
   },
-  statusFlow: { paddingVertical: 6 },
-  statusChip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4 },
-  statusChipText: { fontSize: 10, color: Colors.textDim, fontFamily: 'monospace' },
-  deleteBtn: { borderWidth: 1, borderColor: Colors.red + '55', borderRadius: 4, padding: 6 },
+  statusFlow: { paddingVertical: 4 },
+  statusChip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: Colors.surface },
+  statusChipText: { fontSize: 11, color: Colors.textMuted, fontFamily: Typography.fontFamily },
+  deleteBtn: { borderWidth: 1, borderColor: Colors.red + '55', borderRadius: 6, padding: 8, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center' },
   
   // Swipe styles
   deleteSwipeBtn: {
@@ -441,15 +476,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 80,
     height: '100%',
-    borderRadius: 10,
+    borderRadius: 12,
     flexDirection: 'column',
     gap: 4,
     alignSelf: 'flex-end',
   },
   deleteSwipeText: {
     color: '#fff',
-    fontSize: 10,
-    fontFamily: 'monospace',
+    fontSize: 11,
+    fontFamily: Typography.fontFamilyBold,
     fontWeight: 'bold',
   },
 
