@@ -24,16 +24,17 @@
       "expo-secure-store",
       "expo-web-browser"
     ],
-    "extra": {
-      "eas": {
-        "projectId": "1f4765f6-0158-4b7d-8e9a-316de9b91c25"
-      }
-    },
     "ios": {
       "bundleIdentifier": "com.huntkit",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "2fa6a8a3-b666-42ab-8784-d67939a5d95d"
+      }
+    },
+    "owner": "nisargw"
   }
 }
