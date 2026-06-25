@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, Alert, ScrollView
+  KeyboardAvoidingView, Platform, Alert, ScrollView, Share
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
@@ -18,6 +18,16 @@ export default function SettingsScreen({ navigation }) {
   useEffect(() => {
     loadKey();
   }, []);
+
+  const onShareApp = async () => {
+    try {
+      await Share.share({
+        message: 'Download BugHunter Pro APK and start hunting! All your program data, notes, and findings are stored 100% offline and secure on your device.\n\nDownload Link: https://expo.dev/accounts/nisargw/projects/bughunter-pro/builds',
+      });
+    } catch (error) {
+      Alert.alert('Error', 'Failed to share download link.');
+    }
+  };
 
   const loadKey = async () => {
     try {
@@ -115,6 +125,34 @@ export default function SettingsScreen({ navigation }) {
           <TouchableOpacity style={styles.saveBtn} onPress={onSave}>
             <Ionicons name="save-outline" size={16} color="#000" />
             <Text style={styles.saveBtnText}>Save Key</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.section, { marginTop: 20 }]}>
+          <View style={styles.sectionHeader}>
+            <Ionicons name="share-social-outline" size={18} color={Colors.accent} />
+            <Text style={styles.sectionTitle}>SHARE APPLICATION</Text>
+          </View>
+          
+          <Text style={styles.infoText}>
+            Invite other bug hunters to download BugHunter Pro.
+          </Text>
+
+          <View style={styles.noticeContainer}>
+            <Ionicons name="shield-half-outline" size={16} color={Colors.accent} style={{ marginTop: 2 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.noticeTitle}>Sandbox Data Isolation</Text>
+              <Text style={styles.noticeText}>
+                All targets, findings, and notes are stored strictly offline on this device's storage. 
+                {"\n\n"}
+                If you share this app, other users will start with their own completely clean, separate database. No data is synchronized or shared.
+              </Text>
+            </View>
+          </View>
+
+          <TouchableOpacity style={styles.shareBtn} onPress={onShareApp}>
+            <Ionicons name="share-social-outline" size={16} color="#000" />
+            <Text style={styles.shareBtnText}>Share APK Download Link</Text>
           </TouchableOpacity>
         </View>
 
@@ -258,6 +296,51 @@ const styles = StyleSheet.create({
   infoValue: {
     fontSize: 11,
     color: Colors.textPrimary,
+    fontFamily: 'monospace',
+  },
+  infoText: {
+    fontSize: 11,
+    color: Colors.textSecondary,
+    fontFamily: 'monospace',
+    lineHeight: 16,
+    marginBottom: 12,
+  },
+  noticeContainer: {
+    flexDirection: 'row',
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+    borderRadius: 8,
+    padding: 12,
+    gap: 10,
+    marginBottom: 16,
+  },
+  noticeTitle: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.accent,
+    fontFamily: 'monospace',
+    marginBottom: 4,
+  },
+  noticeText: {
+    fontSize: 10,
+    color: Colors.textMuted,
+    fontFamily: 'monospace',
+    lineHeight: 14,
+  },
+  shareBtn: {
+    backgroundColor: Colors.accent,
+    borderRadius: 8,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  shareBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#000',
     fontFamily: 'monospace',
   },
 });
