@@ -7,6 +7,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
 import { Colors, Typography } from '../theme/colors';
+import { getHunterProfile, saveHunterProfile } from '../data/hunterProfile';
 
 const SECURE_KEY = 'anthropic_api_key';
 
@@ -15,8 +16,15 @@ export default function SettingsScreen({ navigation }) {
   const [savedKey, setSavedKey] = useState('');
   const [secureText, setSecureText] = useState(true);
 
+  // Hunter Profile states
+  const [bugcrowdUsername, setBugcrowdUsername] = useState('');
+  const [hackeroneUsername, setHackeroneUsername] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+
   useEffect(() => {
     loadKey();
+    loadProfile();
   }, []);
 
   const onShareApp = async () => {
@@ -38,6 +46,18 @@ export default function SettingsScreen({ navigation }) {
       }
     } catch (err) {
       console.error('Error loading API Key', err);
+    }
+  };
+
+  const loadProfile = async () => {
+    try {
+      const profile = await getHunterProfile();
+      setBugcrowdUsername(profile.bugcrowdUsername || '');
+      setHackeroneUsername(profile.hackeroneUsername || '');
+      setFullName(profile.fullName || '');
+      setEmail(profile.email || '');
+    } catch (err) {
+      console.error('Error loading hunter profile', err);
     }
   };
 
@@ -69,6 +89,20 @@ export default function SettingsScreen({ navigation }) {
     }
   };
 
+  const onSaveProfile = async () => {
+    try {
+      await saveHunterProfile({
+        bugcrowdUsername: bugcrowdUsername.trim(),
+        hackeroneUsername: hackeroneUsername.trim(),
+        fullName: fullName.trim(),
+        email: email.trim(),
+      });
+      Alert.alert('Success', 'Hunter profile saved.');
+    } catch (err) {
+      Alert.alert('Error', 'Failed to save hunter profile.');
+    }
+  };
+
   const getMaskedKey = (key) => {
     if (!key) return 'Not configured (using hardcoded fallback)';
     if (key.length <= 11) return '************';
@@ -89,6 +123,7 @@ export default function SettingsScreen({ navigation }) {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        {/* API Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Ionicons name="key-outline" size={18} color={Colors.accent} />
@@ -128,6 +163,72 @@ export default function SettingsScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
+        {/* Hunter Profile Section */}
+        <View style={[styles.section, { marginTop: 20 }]}>
+          <View style={styles.sectionHeader}>
+            <Ionicons name="person-outline" size={18} color={Colors.accent} />
+            <Text style={styles.sectionTitle}>RESEARCHER IDENTIFICATION</Text>
+          </View>
+
+          <Text style={styles.label}>BUGCROWD USERNAME</Text>
+          <View style={styles.inputContainer}>
+            <TextInput
+              value={bugcrowdUsername}
+              onChangeText={setBugcrowdUsername}
+              placeholder="e.g. bugcrowd_ninja"
+              placeholderTextColor={Colors.textDim}
+              style={styles.input}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          </View>
+
+          <Text style={[styles.label, { marginTop: 12 }]}>HACKERONE USERNAME</Text>
+          <View style={styles.inputContainer}>
+            <TextInput
+              value={hackeroneUsername}
+              onChangeText={setHackeroneUsername}
+              placeholder="e.g. hackerone_pro"
+              placeholderTextColor={Colors.textDim}
+              style={styles.input}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          </View>
+
+          <Text style={[styles.label, { marginTop: 12 }]}>FULL NAME (OPTIONAL)</Text>
+          <View style={styles.inputContainer}>
+            <TextInput
+              value={fullName}
+              onChangeText={setFullName}
+              placeholder="e.g. John Doe"
+              placeholderTextColor={Colors.textDim}
+              style={styles.input}
+              autoCorrect={false}
+            />
+          </View>
+
+          <Text style={[styles.label, { marginTop: 12 }]}>EMAIL (OPTIONAL)</Text>
+          <View style={styles.inputContainer}>
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              placeholder="e.g. john@example.com"
+              placeholderTextColor={Colors.textDim}
+              style={styles.input}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          </View>
+
+          <TouchableOpacity style={styles.saveBtn} onPress={onSaveProfile}>
+            <Ionicons name="save-outline" size={16} color="#000" />
+            <Text style={styles.saveBtnText}>Save Profile</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Share Section */}
         <View style={[styles.section, { marginTop: 20 }]}>
           <View style={styles.sectionHeader}>
             <Ionicons name="share-social-outline" size={18} color={Colors.accent} />
@@ -156,6 +257,7 @@ export default function SettingsScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
+        {/* System Info Section */}
         <View style={[styles.section, { marginTop: 20 }]}>
           <View style={styles.sectionHeader}>
             <Ionicons name="shield-checkmark-outline" size={18} color={Colors.purple} />
@@ -186,7 +288,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface, paddingHorizontal: 16,
     paddingTop: 52, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold, textAlign: 'center', flex: 1 },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace', textAlign: 'center', flex: 1 },
   backBtn: { width: 40, justifyContent: 'center' },
   scroll: { padding: 16 },
   section: {
@@ -209,14 +311,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: Colors.textPrimary,
-    fontFamily: Typography.fontFamilyBold,
+    fontFamily: 'monospace',
     letterSpacing: 1,
   },
   label: {
     fontSize: 10,
     color: Colors.textDim,
     letterSpacing: 1.5,
-    fontFamily: Typography.fontFamilyBold,
+    fontFamily: 'monospace',
     marginBottom: 8,
   },
   inputContainer: {
@@ -232,7 +334,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: Colors.textPrimary,
     fontSize: 13,
-    fontFamily: Typography.mono,
+    fontFamily: 'monospace',
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
@@ -242,7 +344,7 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: 11,
     color: Colors.textMuted,
-    fontFamily: Typography.fontFamily,
+    fontFamily: 'monospace',
     marginTop: 8,
     lineHeight: 16,
   },
@@ -257,13 +359,13 @@ const styles = StyleSheet.create({
   previewLabel: {
     fontSize: 10,
     color: Colors.textDim,
-    fontFamily: Typography.fontFamilyBold,
+    fontFamily: 'monospace',
     marginBottom: 4,
   },
   previewValue: {
     fontSize: 11,
     color: Colors.accent,
-    fontFamily: Typography.mono,
+    fontFamily: 'monospace',
   },
   saveBtn: {
     backgroundColor: Colors.accent,
@@ -279,7 +381,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: '#000',
-    fontFamily: Typography.fontFamilyBold,
+    fontFamily: 'monospace',
   },
   infoRow: {
     flexDirection: 'row',
@@ -291,17 +393,17 @@ const styles = StyleSheet.create({
   infoKey: {
     fontSize: 12,
     color: Colors.textMuted,
-    fontFamily: Typography.fontFamily,
+    fontFamily: 'monospace',
   },
   infoValue: {
     fontSize: 12,
     color: Colors.textPrimary,
-    fontFamily: Typography.fontFamilyBold,
+    fontFamily: 'monospace',
   },
   infoText: {
     fontSize: 12,
     color: Colors.textSecondary,
-    fontFamily: Typography.fontFamily,
+    fontFamily: 'monospace',
     lineHeight: 18,
     marginBottom: 12,
   },
@@ -319,13 +421,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: Colors.accent,
-    fontFamily: Typography.fontFamilyBold,
+    fontFamily: 'monospace',
     marginBottom: 4,
   },
   noticeText: {
     fontSize: 11,
     color: Colors.textMuted,
-    fontFamily: Typography.fontFamily,
+    fontFamily: 'monospace',
     lineHeight: 16,
   },
   shareBtn: {
@@ -341,6 +443,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: '#000',
-    fontFamily: Typography.fontFamilyBold,
+    fontFamily: 'monospace',
   },
 });

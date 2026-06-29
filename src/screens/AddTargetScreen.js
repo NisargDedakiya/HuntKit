@@ -28,7 +28,16 @@ export default function AddTargetScreen({ navigation }) {
     };
     await saveTarget(target);
     await seedTasksForTarget(target.id);
-    navigation.goBack();
+
+    if (platform === 'Bugcrowd' || platform === 'HackerOne') {
+      Alert.alert(
+        '⚠️ Researcher Identification Required',
+        "Remember to add your X-Bug-Bounty header to all requests for this program. Bugcrowd's SOC must be able to identify you as an authorized researcher.\n\nGo to the target's detail page to copy your identification headers.",
+        [{ text: 'OK', onPress: () => navigation.goBack() }]
+      );
+    } else {
+      navigation.goBack();
+    }
   };
 
   return (
@@ -59,7 +68,7 @@ export default function AddTargetScreen({ navigation }) {
             return (
               <TouchableOpacity key={p} onPress={() => setPlatform(p)}
                 style={[styles.chip, sel && { borderColor: color, backgroundColor: color + '15' }]}>
-                <Text style={[styles.chipText, sel && { color, fontFamily: Typography.fontFamilyBold }]}>{p}</Text>
+                <Text style={[styles.chipText, sel && { color, fontFamily: 'monospace', fontWeight: 'bold' }]}>{p}</Text>
               </TouchableOpacity>
             );
           })}
@@ -74,7 +83,7 @@ export default function AddTargetScreen({ navigation }) {
             return (
               <TouchableOpacity key={s} onPress={() => setStatus(s)}
                 style={[styles.chip, sel && { borderColor: color, backgroundColor: color + '15' }]}>
-                <Text style={[styles.chipText, sel && { color, fontFamily: Typography.fontFamilyBold }]}>{s}</Text>
+                <Text style={[styles.chipText, sel && { color, fontFamily: 'monospace', fontWeight: 'bold' }]}>{s}</Text>
               </TouchableOpacity>
             );
           })}
@@ -82,8 +91,8 @@ export default function AddTargetScreen({ navigation }) {
 
         {/* Info */}
         <View style={styles.infoCard}>
-          <Text style={{ fontSize: 13, color: Colors.accent, fontWeight: '700', fontFamily: Typography.fontFamilyBold }}>ℹ️ Auto-seeded Framework</Text>
-          <Text style={{ fontSize: 12, color: Colors.textMuted, fontFamily: Typography.fontFamily, marginTop: 6, lineHeight: 18 }}>
+          <Text style={{ fontSize: 13, color: Colors.accent, fontWeight: '700', fontFamily: 'monospace' }}>ℹ️ Auto-seeded Framework</Text>
+          <Text style={{ fontSize: 12, color: Colors.textMuted, fontFamily: 'monospace', marginTop: 6, lineHeight: 18 }}>
             Adding a target automatically populates all 5 framework phases with 41 standard tasks.
           </Text>
         </View>
@@ -107,11 +116,11 @@ export function BHInput({ label, value, onChangeText, placeholder, keyboardType,
 }
 
 const inputStyles = StyleSheet.create({
-  label: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.2, fontFamily: Typography.fontFamilyBold, marginBottom: 8 },
+  label: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.2, fontFamily: 'monospace', marginBottom: 8 },
   input: {
     backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
     borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10,
-    color: Colors.textPrimary, fontSize: 13, fontFamily: Typography.fontFamily,
+    color: Colors.textPrimary, fontSize: 13, fontFamily: 'monospace',
   },
 });
 
@@ -121,16 +130,16 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface, paddingHorizontal: 16,
     paddingTop: 52, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: Typography.fontFamilyBold },
-  saveBtn: { fontSize: 14, color: Colors.accent, fontWeight: '700', fontFamily: Typography.fontFamilyBold },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, fontFamily: 'monospace' },
+  saveBtn: { fontSize: 14, color: Colors.accent, fontWeight: '700', fontFamily: 'monospace' },
   scroll: { padding: 16, paddingBottom: 40 },
-  sectionLabel: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.5, fontFamily: Typography.fontFamilyBold, marginBottom: 8 },
+  sectionLabel: { fontSize: 10, color: Colors.textDim, letterSpacing: 1.5, fontFamily: 'monospace', marginBottom: 8 },
   chip: {
     borderWidth: 1, borderColor: Colors.border, borderRadius: 8,
     paddingHorizontal: 14, paddingVertical: 8,
     backgroundColor: Colors.surface,
   },
-  chipText: { fontSize: 12, color: Colors.textMuted, fontFamily: Typography.fontFamily },
+  chipText: { fontSize: 12, color: Colors.textMuted, fontFamily: 'monospace' },
   infoCard: {
     backgroundColor: Colors.accent + '11', borderWidth: 1, borderColor: Colors.accent + '33',
     borderRadius: 12, padding: 14,

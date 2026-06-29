@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography } from '../theme/colors';
 import { getAnalysisById } from '../data/aiService';
 import { saveTarget, seedTasksForTarget } from '../data/storage';
+import { getHunterProfile, generateCurlFlag } from '../data/hunterProfile';
 import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -27,7 +28,35 @@ export default function AIResultScreen({ navigation, route }) {
   const [importing, setImporting] = useState(false);
 
   useEffect(() => {
-    getAnalysisById(analysisId).then(setAnalysis);
+    (async () => {
+      try {
+        const res = await getAnalysisById(analysisId);
+        if (res) {
+          const profile = await getHunterProfile();
+          const platLower = (res.platform || '').toLowerCase();
+          const username = platLower === 'hackerone' ? profile.hackeroneUsername : profile.bugcrowdUsername;
+
+          if (username && res.toolStack?.length > 0) {
+            const updatedToolStack = res.toolStack.map(tool => {
+              if (tool.command && tool.command.includes('curl')) {
+                if (!tool.command.includes('X-Bug-Bounty')) {
+                  const curlFlag = generateCurlFlag(res.programName, res.platform, username);
+                  // Safely insert curlFlag after the 'curl' command word
+                  const updatedCmd = tool.command.replace(/\bcurl\b/, `curl ${curlFlag}`);
+                  return { ...tool, command: updatedCmd };
+                }
+              }
+              return tool;
+            });
+            setAnalysis({ ...res, toolStack: updatedToolStack });
+          } else {
+            setAnalysis(res);
+          }
+        }
+      } catch (err) {
+        console.error('Error loading and post-processing analysis', err);
+      }
+    })();
   }, [analysisId]);
 
   const copy = (text, key) => {
